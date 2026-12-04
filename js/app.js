@@ -892,9 +892,6 @@
         PA.infoTipp("Datenschutz und Urheberrecht: Die App sendet nichts. Hochgeladene Dateien gehen an den Anbieter des Chats (z. B. OpenAI bei ChatGPT, Google bei Gemini, Microsoft bei Copilot) und werden dort verarbeitet; je nach Anbieter und Einstellung auch zum Training. Bücher nur hochladen, wenn die Lizenz das erlaubt; keine Dateien mit Personendaten von Lernenden. Die Regeln der Schule zu KI-Werkzeugen beachten.", "Datenschutz und Urheberrecht")]
       : ["Die App selbst liest keine Dateien. Sie erstellt einen Planungsauftrag; Claude Code liest die Unterlagen in dem Ordner, in dem es geöffnet wird (z. B. frühere Unterrichtsplanungen), und speichert den Vorschlag als Datei, die hier geladen wird. ",
         PA.infoTipp("Datenschutz und Urheberrecht: Die App sendet nichts. Claude Code verarbeitet die gelesenen Dateien bei Anthropic, um den Vorschlag zu erstellen; veröffentlicht wird nichts. Der Auftrag verlangt eigene Worte statt wörtlicher Übernahmen und Quellenangaben mit Seite. Keine Dateien mit Personendaten von Lernenden in den Ordner legen.", "Datenschutz und Urheberrecht")]));
-    // Den Ordner kennt die App nicht (Browser geben Webseiten keine Ordnerpfade): Er wird beim Öffnen von Claude Code gewählt
-    if (!chat) kB.appendChild(el("p", { class: "hinweis" }, [el("strong", { text: "Ordner der Unterlagen: " }),
-      "Er wird nicht hier eingestellt, sondern beim Öffnen von Claude Code gewählt (siehe Punkt 2 der Anleitung). Claude Code liest alle Unterlagen in diesem Ordner und in weiteren Ordnern, die der Sitzung hinzugefügt werden. Der Planungsauftrag verweist darauf."]));
     kB.appendChild(el("ol", {}, chat ? [
       el("li", { text: "Planungsauftrag kopieren." }),
       el("li", { text: "Einen KI-Chat öffnen (z. B. ChatGPT, Gemini, Copilot), die Unterlagen hochladen und den Auftrag einfügen." }),
