@@ -60,7 +60,7 @@ body {
 .kopf-titel { min-width: 0; }
 .kopf h1 { margin: 0; font-size: 1.45rem; font-weight: 650; letter-spacing: -.01em; color: #fff; }
 .untertitel { font-weight: 400; font-size: 1rem; color: #ddd7ec; }
-.datenschutz-kurz { margin: .2rem 0 0; font-size: .88rem; color: #ddd7ec; }
+.datenschutz-kurz { margin: 0 0 .4rem; font-weight: 600; color: var(--text); }   /* im Fuss */
 /* Gleicher Abstand über und unter den Schritten, auch wenn der Kopf beim Scrollen oben klebt */
 .stepper { max-width: var(--breite); margin: 0 auto; padding: 1rem 1.5rem; }
 .stepper ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
