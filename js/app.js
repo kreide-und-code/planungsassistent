@@ -493,7 +493,7 @@
     var lp = lehrplan(), p = profil();
 
     if (Z.schluessel === undefined) { Z.schluessel = ""; Z.schluesselManuell = false; schluesselAktualisieren(); }
-    var k2 = el("div", { class: "karte" }, [el("h3", { text: "Thema" })]);
+    var k2 = el("div", { class: "karte formular-raster" }, [el("h3", { text: "Thema" })]);
     k2.appendChild(el("p", { class: "lehrplan-zeile" }, ["Lehrplan: ", el("strong", { text: lp ? lp.titel : "kein Lehrplan vorhanden" }), " ",
       PA.infoTipp(p ? "Kommt aus dem Klassenprofil «" + p.name + "». Ändern: im Profil auf «Bearbeiten»." : "Standard, solange kein Klassenprofil angelegt ist. Der Lehrplan wird im Klassenprofil festgelegt.", "Herkunft des Lehrplans")]));
     var importierte = PA.lehrplaene.alle().filter(function (x) { return PA.lehrplaene.istImportiert(x.id); });
@@ -521,12 +521,14 @@
       el("label", { class: "inline" }, [el("input", { type: "radio", name: "modus", value: "lehrplan", checked: Z.modus === "lehrplan", onchange: function () { modusWechsel("lehrplan"); } }), "Aus dem Lehrplan (Lernziele lassen sich anpassen und ergänzen)"]),
       el("label", { class: "inline" }, [el("input", { type: "radio", name: "modus", value: "eigen", checked: Z.modus === "eigen", onchange: function () { modusWechsel("eigen"); } }), "Eigenes Thema (nicht im Lehrplan)"])
     ]));
+    // Nur bei «Eigenes Thema»: breit in der rechten Spalte auf Höhe der Auswahl, schmal direkt darunter
+    if (Z.modus === "eigen") k2.appendChild(el("p", { class: "hinweis kontext", text: "In den Prompts wird klar gekennzeichnet, dass Thema und Lernziele nicht aus dem Lehrplan stammen." }));
     k2.appendChild(Z.modus === "lehrplan" ? themaAuswahl(lp) : eigenesThema(lp));
     k2.appendChild(schluesselFeld());
     c.appendChild(k2);
 
     // Eigener Block für die Lernziele
-    var kL = el("div", { class: "karte" }, [el("h3", { id: "lz-titel", text: "Lernziele" })]);
+    var kL = el("div", { class: "karte formular-raster" }, [el("h3", { id: "lz-titel", text: "Lernziele" })]);
     kL.appendChild(el("div", { id: "lz-bereich" }));
     c.appendChild(kL);
     renderLzListe();
@@ -553,17 +555,19 @@
   }
   function schluesselFeld() {
     var u = Z.modus === "lehrplan" ? unterthema() : null;
-    var platzhalter = Z.modus === "lehrplan" && !thema() ? "Erscheinen automatisch, sobald ein Thema gewählt ist."
+    // Sichtbarer Hilfetext unter dem Label (kein Platzhalter), mit dem Feld verknüpft
+    var hilfeText = Z.modus === "lehrplan" && !thema() ? "Erscheinen automatisch, sobald ein Thema gewählt ist."
       : u && u.wahl ? "Der Lehrplan nennt für den Wahlteil keine Schlüsselbegriffe – bei Bedarf selbst ergänzen, mit Semikolon getrennt."
       : "Begriffe mit Semikolon trennen";
-    var ta = el("textarea", { id: "schluessel", value: Z.schluessel || "", rows: 2, placeholder: platzhalter,
+    var ta = el("textarea", { id: "schluessel", value: Z.schluessel || "", rows: 2, "aria-describedby": "schluessel-hilfe",
       oninput: function () { Z.schluessel = ta.value; Z.schluesselManuell = true; hoehe(ta); sichern(); } });
     setTimeout(function () { hoehe(ta); }, 0);
-    return el("div", {}, [
+    return el("div", { class: "feld" }, [
       el("div", { class: "label-mit-info" }, [el("label", { for: "schluessel", text: "Schlüsselbegriffe" }),
         PA.infoTipp(Z.modus === "lehrplan"
           ? "Werden aus dem Lehrplan übernommen: zuerst alle Begriffe des Themas, nach der Wahl eines Unterthemas nur dessen Begriffe (plus Unterthemen der gewählten Lernziele). Frei änderbar; mit Semikolon trennen. Bei einem anderen Thema werden sie neu übernommen."
-          : "Optional; mit Semikolon trennen.", "Woher kommen die Schlüsselbegriffe?")]), ta,
+          : "Optional; mit Semikolon trennen.", "Woher kommen die Schlüsselbegriffe?")]),
+      el("p", { class: "hilfe", id: "schluessel-hilfe", text: hilfeText }), ta,
       Z.modus === "lehrplan" && Z.schluesselManuell ? el("div", { class: "knopfleiste" }, [el("button", { type: "button", class: "sekundaer klein", onclick: function () {
         Z.schluesselManuell = false; schluesselAktualisieren(); sichern(); renderLehrplanBereich(); fokus("schluessel");
       }, text: "Wieder aus dem Lehrplan übernehmen" })]) : null
@@ -595,17 +599,16 @@
       [el("option", { value: "", text: "– Thema wählen –" })].concat(lp.themen.map(function (t) {
         return el("option", { value: t.id, selected: t.id === Z.themaId, text: t.id + " – " + t.titel + (t.lektionen ? " (" + t.lektionen + " L., " + (t.lernfeld || "") + ")" : "") });
       })));
-    box.appendChild(el("label", { for: "thema-wahl", text: "Thema" }));
-    box.appendChild(tSel);
+    var fT = el("div", { class: "feld" }, [el("label", { for: "thema-wahl", text: "Thema" }), tSel]);
+    box.appendChild(fT);
     var t = thema();
-    if (!t) { box.appendChild(el("p", { class: "hilfe", text: "Die Lehrperson wählt das Thema frei; kein Thema ist vorgegeben." })); return box; }
-    if (t.leitidee) box.appendChild(el("details", {}, [el("summary", { text: "Leitidee anzeigen" }), el("p", { text: t.leitidee })]));
+    if (!t) { fT.appendChild(el("p", { class: "hilfe", text: "Die Lehrperson wählt das Thema frei; kein Thema ist vorgegeben." })); return box; }
+    if (t.leitidee) fT.appendChild(el("details", { class: "leitidee" }, [el("summary", { text: "Leitidee anzeigen" }), el("p", { text: t.leitidee })]));
     var uSel = el("select", { id: "unterthema-wahl", onchange: function () { Z.unterthemaKey = uSel.value; schluesselAktualisieren(); sichern(); renderLehrplanBereich(); fokus("unterthema-wahl"); } },
       [el("option", { value: "", text: "– Unterthema wählen –" })].concat(PA.lehrplaene.unterthemen(t).map(function (u) {
         return el("option", { value: u.key, selected: u.key === Z.unterthemaKey, text: (u.wahl ? "Wahlteil: " : "") + u.titel });
       })));
-    box.appendChild(el("label", { for: "unterthema-wahl", text: "Unterthema (inkl. Wahlteil)" }));
-    box.appendChild(uSel);
+    box.appendChild(el("div", { class: "feld" }, [el("label", { for: "unterthema-wahl", text: "Unterthema (inkl. Wahlteil)" }), uSel]));
     return box;
   }
 
@@ -657,9 +660,8 @@
 
   function eigenesThema(lp) {
     var box = el("div");
-    box.appendChild(el("p", { class: "hinweis", text: "In den Prompts wird klar gekennzeichnet, dass Thema und Lernziele nicht aus dem Lehrplan stammen." }));
     var ti = el("input", { type: "text", id: "eigen-titel", value: Z.eigenTitel, oninput: function () { Z.eigenTitel = ti.value; sichern(); } });
-    box.appendChild(el("label", { for: "eigen-titel", text: "Titel des Themas" })); box.appendChild(ti);
+    box.appendChild(el("div", { class: "feld" }, [el("label", { for: "eigen-titel", text: "Titel des Themas" }), ti]));
     if (lp) {
       var gruppen = {};
       var vSel = el("select", { id: "eigen-verweis", onchange: function () { Z.verweisKey = vSel.value; sichern(); } }, [el("option", { value: "", text: "– kein Verweis –" })]);
@@ -667,8 +669,8 @@
         if (!gruppen[z.themaId]) { gruppen[z.themaId] = el("optgroup", { label: z.themaId + " – " + z.themaTitel }); vSel.appendChild(gruppen[z.themaId]); }
         gruppen[z.themaId].appendChild(el("option", { value: z.key, selected: z.key === Z.verweisKey, text: (z.wahl ? "Wahlteil: " : z.nr + " ") + z.text }));
       });
-      box.appendChild(el("label", { for: "eigen-verweis", text: "Verwandtes Lernziel im Lehrplan (optional)" }));
-      box.appendChild(vSel);
+      // Optionen sind ganze Lernziel-Texte (lang): Feld bleibt auf voller Spaltenbreite
+      box.appendChild(el("div", { class: "feld" }, [el("label", { for: "eigen-verweis", text: "Verwandtes Lernziel im Lehrplan (optional)" }), vSel]));
     }
     return box;
   }
@@ -800,7 +802,7 @@
       ]);
     })));
     if (!wegOffen.wahl) return;
-    var panel = el("div", { class: "karte weg-panel", id: "weg-panel" });
+    var panel = el("div", { class: "karte weg-panel formular-raster", id: "weg-panel" });
     c.appendChild(panel);
     var art = Z.vorlageArt || "lektion";
     function aufbauWahl() {
@@ -1278,16 +1280,17 @@
       fs.appendChild(el("label", { title: m.text }, [cb, m.name]));
     });
     // Einstellungen zusammengeklappt, nur mit Titel
-    c.appendChild(el("details", { class: "karte", open: !Z.material.length }, [el("summary", { class: "karten-titel" }, [el("h3", { text: "Materialien" })]), fs,
-      el("div", { class: "hilfe erklaerung" }, [
+    // Inhalt der Karten im Formularraster: Felder links, Tipp als Kontext rechts (schmal: darunter)
+    c.appendChild(el("details", { class: "karte", open: !Z.material.length }, [el("summary", { class: "karten-titel" }, [el("h3", { text: "Materialien" })]), el("div", { class: "formular-raster" }, [fs,
+      el("div", { class: "hilfe erklaerung kontext" }, [
         el("p", {}, [el("strong", { text: "Tipp bei mehreren Lektionen: " }), "KI-Chats können pro Antwort nur eine begrenzte Textmenge ausgeben. Wird zu viel auf einmal verlangt, bricht die Antwort mitten im Text ab, oder die KI kürzt selbst («weitere Aufgaben analog», «Lösungen siehe oben») – das merkt man oft nicht sofort."]),
         el("ul", {}, [
           el("li", { text: "Darum in zwei Durchgängen arbeiten: zuerst nur «Unterrichtsplanung» anhaken und den Prompt schicken, danach im selben Chat einen zweiten Prompt mit dem weiteren Material (z. B. Lösungen, Lernkontrolle)." }),
           el("li", { text: "Bricht eine Antwort trotzdem ab: «Bitte fahre genau dort fort, wo du aufgehört hast» schreiben." })
         ])
-      ])]));
+      ])])]));
 
-    c.appendChild(el("details", { class: "karte" }, [el("summary", { class: "karten-titel" }, [el("h3", { text: "Unterlagen" })]),
+    c.appendChild(el("details", { class: "karte" }, [el("summary", { class: "karten-titel" }, [el("h3", { text: "Unterlagen" })]), el("div", { class: "formular-raster" }, [
       el("label", { class: "inline" }, [el("input", { type: "checkbox", id: "lit-im-prompt", checked: Z.literaturImPrompt, onchange: function () {
         Z.literaturImPrompt = this.checked; sichern(); aktualisierePrompts();
       } }), kiWerkzeug() === "chat"
@@ -1296,16 +1299,17 @@
       el("p", { class: "hilfe", text: (kiWerkzeug() === "chat"
         ? "Eingestellt auf KI-Chat: Die Unterlagen im Chat hochladen (Bücher nur, sofern die Lizenz das erlaubt)."
         : "Eingestellt auf Claude Code: Die KI liest die Unterlagen im Ordner, in dem sie geöffnet wird.") + " Das KI-Werkzeug wird in Schritt 2 (Weg B) gewählt." })
-    ]));
+    ])]));
 
     // Allgemeine Hinweise an die KI (fliessen in den Material-Prompt)
     var hin = el("textarea", { id: "hinweise-ki", value: Z.hinweise, "aria-describedby": "hinweise-ki-hilfe", placeholder: "z. B. Material soll ohne Internet funktionieren; Fokus auf Fallbeispiele; einfache Sprache",
       oninput: function () { Z.hinweise = hin.value; sichern(); aktualisierePrompts(); } });
-    c.appendChild(el("details", { class: "karte" }, [el("summary", { class: "karten-titel" }, [el("h3", { text: "Hinweise an die KI" })]),
-      el("label", { for: "hinweise-ki", text: "Allgemeine Hinweise an die KI (optional)" }),
-      el("p", { class: "hilfe", id: "hinweise-ki-hilfe", text: "Diese Hinweise fliessen in den Material-Prompt unten ein, mit dem die KI die Unterrichtsplanung und das Material erstellt. Sie gelten für die ganze Sequenz; Hinweise zu einer einzelnen Zeile stehen in Schritt 3 in der Spalte «Hinweis für die KI»." }),
-      hin
-    ]));
+    c.appendChild(el("details", { class: "karte" }, [el("summary", { class: "karten-titel" }, [el("h3", { text: "Hinweise an die KI" })]), el("div", { class: "formular-raster" }, [
+      el("div", { class: "feld" }, [
+        el("label", { for: "hinweise-ki", text: "Allgemeine Hinweise an die KI (optional)" }),
+        el("p", { class: "hilfe", id: "hinweise-ki-hilfe", text: "Diese Hinweise fliessen in den Material-Prompt unten ein, mit dem die KI die Unterrichtsplanung und das Material erstellt. Sie gelten für die ganze Sequenz; Hinweise zu einer einzelnen Zeile stehen in Schritt 3 in der Spalte «Hinweis für die KI»." }),
+        hin])
+    ])]));
 
     // Zwei nummerierte Karten: Kopieren ist die Hauptaktion, der Prompttext ist aufklappbar
     [
@@ -1317,7 +1321,7 @@
       var ta = el("textarea", { id: "prompt-" + x.id, class: "prompt-text", readonly: true, "aria-label": x.titel });
       var kk = kopierKnopf(x.id, function () { return ta.value; }, x.titel + " kopieren", "gross");
       promptKnoepfe.push(kk);
-      c.appendChild(el("div", { class: "karte prompt-karte" }, [
+      c.appendChild(el("div", { class: "karte prompt-karte formular-raster" }, [
         el("div", { class: "prompt-kopf" }, [el("span", { class: "prompt-nr", "aria-hidden": "true", text: x.nr }), el("h3", {}, [el("span", { class: "sr-only", text: x.nr + ". " }), x.titel])]),
         el("p", { class: "hilfe", text: x.text }),
         el("div", { class: "knopfleiste" }, [

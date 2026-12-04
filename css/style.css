@@ -27,6 +27,11 @@
   --schatten-hoch: 0 2px 6px rgba(33, 29, 43, .08), 0 12px 32px rgba(33, 29, 43, .12);
   --fokus: 3px solid var(--akzent);
   --breite: 1280px;
+  /* Seitenraster: Abstand zwischen Karten, Innenabstand der Karten, Abstände im Formular */
+  --raster-gap: 1.25rem;
+  --karte-pad-x: 1.5rem;
+  --abstand-feld: .375rem;     /* Label → Feld (ca. 6px) */
+  --abstand-gruppe: 1.5rem;    /* zwischen Feldgruppen (ca. 24px) */
   font-size: 100%;
 }
 
@@ -86,7 +91,7 @@ h4 { font-size: 1rem; margin: .75rem 0 .25rem; }
 /* Kacheln: weiss mit dezentem Schatten statt Rahmen */
 .karte {
   background: var(--flaeche); border: none; border-radius: var(--radius-gross); box-shadow: var(--schatten);
-  padding: 1.25rem 1.5rem; margin: 0 0 1.25rem;
+  padding: 1.25rem var(--karte-pad-x); margin: 0 0 var(--raster-gap);
 }
 .karte > h3:first-child { margin-top: 0; }
 /* Kachel in einer Kachel: flach, mit feiner Linie */
@@ -102,7 +107,7 @@ input[type=text], input[type=number], input[type=search], input[type=date], inpu
 }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-color: var(--akzent); box-shadow: 0 0 0 3px rgba(75, 63, 114, .25); }
 input[type=checkbox], input[type=radio] { accent-color: var(--akzent); }
-input[type=number] { max-width: 8rem; }
+input[type=number] { max-width: 10ch; }
 textarea { min-height: 4.5rem; resize: vertical; }
 /* Zeilen oben ausrichten: Beschriftungen und Felder stehen auf gleicher Höhe, Hilfetexte darunter */
 .zeile { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: flex-start; }
@@ -113,8 +118,32 @@ textarea { min-height: 4.5rem; resize: vertical; }
 input[type=search] { min-width: 14rem; -webkit-appearance: none; appearance: none; height: auto; line-height: inherit; }
 .zeile select, .zeile input[type=search], .zeile input[type=text], .zeile input[type=number] { height: 2.5rem; }
 .hilfe { color: var(--text-leise); font-size: .9rem; margin: .2rem 0; }
-fieldset { border: 1px solid var(--rand); border-radius: var(--radius); padding: .6rem 1rem 1rem; margin: 1rem 0; }
-legend { font-weight: 600; padding: 0 .3rem; }
+/* Fieldset ohne Rahmen; die Legend sieht aus wie ein Feld-Label */
+fieldset { border: none; padding: 0; margin: var(--abstand-gruppe) 0 0; min-width: 0; }
+legend { font-weight: 600; padding: 0; margin: 0 0 var(--abstand-feld); }
+legend + label.inline { margin-top: 0; }
+
+/* Formularspalte am Seitenraster: dieselben Spalten wie .zwei-spalten (Klassenprofil | Dauer).
+   Der Spaltenabstand enthält die Innenabstände beider Karten, damit die linke Spalte genau an der
+   Innenkante der Klassenprofil-Karte endet. Rechte Spalte (.kontext) nur für Hinweise. */
+.formular-raster { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.formular-raster > * { min-width: 0; }
+.formular-raster > :first-child { margin-top: 0; }
+.formular-raster input[type=text], .formular-raster select, .formular-raster textarea { max-width: 100%; }
+.formular-raster > .kontext { margin: var(--abstand-feld) 0 0; }
+.feld { margin-top: var(--abstand-gruppe); }
+.feld > label, .feld > .label-mit-info { margin: 0 0 var(--abstand-feld); }
+.feld > .label-mit-info label { margin: 0; }
+.feld > .hilfe { margin: 0 0 var(--abstand-feld); }
+@media (min-width: 900px) {
+  .formular-raster { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--raster-gap) + 2 * var(--karte-pad-x)); }
+  .formular-raster > * { grid-column: 1; }
+  /* Steht im DOM direkt nach dem zugehörigen Element und landet so auf dessen Höhe */
+  .formular-raster > .kontext { grid-column: 2; margin-top: var(--abstand-gruppe); }
+  .formular-raster > :first-child + .kontext { margin-top: 0; }
+}
+/* Auswahlkacheln (Aufbau, KI-Werkzeug) in der Formularspalte untereinander */
+.formular-raster .vorlage-option { flex-basis: 100%; }
 
 /* Knöpfe */
 button, .knopf {
@@ -196,7 +225,8 @@ details ol { margin: .3rem 0; padding-left: 1.3rem; }
 .weiter-hinweis { color: var(--text-leise); font-size: .9rem; align-self: center; }
 .label-mit-info { display: flex; align-items: center; gap: .4rem; margin: .7rem 0 .25rem; }
 .label-mit-info label { margin: 0; }
-.lehrplan-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: 0 0 .3rem; }
+.lehrplan-zeile { margin: 0 0 .3rem; }
+.lehrplan-zeile > button { vertical-align: middle; margin-left: .2rem; }
 .checkliste .tipp { margin: 0 0 .4rem; }
 
 /* Aufklappbare Karten: Titel im summary */
@@ -332,7 +362,7 @@ button.kopf-knopf[hidden] { display: none; }
 .plan .hilfe, .plan .hinweis, .hilfe.volle-breite { max-width: none; }
 
 /* Schritt 1: Profil und Dauer nebeneinander */
-.zwei-spalten { display: grid; grid-template-columns: 1fr; gap: 0 1.25rem; align-items: stretch; }
+.zwei-spalten { display: grid; grid-template-columns: 1fr; gap: 0 var(--raster-gap); align-items: stretch; }
 /* Beide Kacheln gleich hoch (der Abstand nach unten bleibt über margin) */
 .zwei-spalten > div { display: flex; flex-direction: column; }
 .zwei-spalten > div > .karte { flex: 1; }
@@ -423,7 +453,8 @@ button.zeitstrahl-teil.mehrere:hover { background: var(--mp-kraeftig); }
   .kopf-innen, .stepper, main, .fuss { padding-left: 1rem; padding-right: 1rem; }
   .kopf h1 { font-size: 1.2rem; }
   .stepper button { padding: .3rem .7rem .3rem .35rem; font-size: .88rem; }
-  .karte { padding: 1rem; }
+  :root { --karte-pad-x: 1rem; }
+  .karte { padding: 1rem var(--karte-pad-x); }
   .schritt-navigation { margin-left: -1rem; margin-right: -1rem; padding: .6rem 1rem; }
   .weiter-hinweis { display: none; }
   .speicherstatus { display: none; }
