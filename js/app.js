@@ -31,7 +31,7 @@
         el("span", {}, [el("strong", { text: titel }), el("br"), el("span", { class: "hilfe", text: text })])
       ]);
     }
-    return el("fieldset", { class: "vorlagen" }, [el("legend", { text: "KI-Werkzeug" }),
+    return el("fieldset", { class: "vorlagen werkzeug-wahl" }, [el("legend", { text: "KI-Werkzeug" }),
       option("code", "Claude Code", "Liest die Dateien direkt im Ordner und speichert das Ergebnis als Datei."),
       option("chat", "KI-Chat (z. B. ChatGPT, Gemini, Copilot)", "Dateien im Chat hochladen; das Ergebnis kommt als Text (JSON) zurück und wird hier eingefügt.")
     ]);

@@ -145,8 +145,15 @@ legend + label.inline { margin-top: 0; }
   .formular-raster > .kontext { grid-column: 2; margin-top: var(--abstand-gruppe); }
   .formular-raster > :first-child + .kontext { margin-top: 0; }
 }
-/* Auswahlkacheln (Aufbau, KI-Werkzeug) in der Formularspalte untereinander */
+/* Auswahlkacheln «Aufbau» in der Formularspalte untereinander; die zwei KI-Werkzeuge nebeneinander */
 .formular-raster .vorlage-option { flex-basis: 100%; }
+.formular-raster .werkzeug-wahl .vorlage-option { flex: 1 1 14rem; }
+.vorlagen > .vorlage-option { margin: 0; }   /* Abstand nur über gap, damit die Kacheln oben bündig sind */
+@media (min-width: 900px) {
+  /* Weg B: Werkzeuge und Knöpfe über beide Spalten; jede Werkzeug-Kachel genau eine Rasterspalte breit */
+  .formular-raster > .werkzeug-wahl { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--raster-gap) + 2 * var(--karte-pad-x)); row-gap: .6rem; }
+  .formular-raster > .knopfleiste { grid-column: 1 / -1; }
+}
 
 /* Knöpfe */
 button, .knopf {
