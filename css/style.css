@@ -54,7 +54,10 @@ body {
 /* Kopf (Banner) in Aubergine mit Stepper
    Zustände: erledigt = Salbei gefüllt mit ✓ · aktuell = weiss · offen = weisser Rand · gesperrt = gestrichelt */
 .kopf { background: var(--akzent); color: #fff; }
-.kopf-innen { max-width: var(--breite); margin: 0 auto; padding: 1.1rem 1.5rem 0; }
+.kopf-innen { max-width: var(--breite); margin: 0 auto; padding: 1.1rem 1.5rem 0; display: flex; align-items: center; gap: .9rem; }
+/* Logo: weisse Kachel auf Aubergine, so hoch wie Titel und Datenschutzzeile zusammen */
+.logo { flex: none; width: 3.75rem; height: 3.75rem; display: block; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .25)); }
+.kopf-titel { min-width: 0; }
 .kopf h1 { margin: 0; font-size: 1.45rem; font-weight: 650; letter-spacing: -.01em; color: #fff; }
 .untertitel { font-weight: 400; font-size: 1rem; color: #ddd7ec; }
 .datenschutz-kurz { margin: .2rem 0 0; font-size: .88rem; color: #ddd7ec; }
@@ -452,6 +455,8 @@ button.zeitstrahl-teil.mehrere:hover { background: var(--mp-kraeftig); }
 @media (max-width: 640px) {
   .kopf-innen, .stepper, main, .fuss { padding-left: 1rem; padding-right: 1rem; }
   .kopf h1 { font-size: 1.2rem; }
+  .logo { width: 3rem; height: 3rem; }
+  .kopf-innen { gap: .7rem; }
   .stepper button { padding: .3rem .7rem .3rem .35rem; font-size: .88rem; }
   :root { --karte-pad-x: 1rem; }
   .karte { padding: 1rem var(--karte-pad-x); }
