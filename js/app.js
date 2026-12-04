@@ -45,7 +45,7 @@
     var ok = PA.speicher.schreiben("aktuell", Z);
     aktualisiereStepper();
     var s = document.getElementById("speicherstatus"), d = new Date();
-    if (s && ok !== false) s.textContent = "Automatisch gespeichert · " + d.getHours() + "." + String(d.getMinutes()).padStart(2, "0");
+    if (s && ok !== false) s.textContent = "Automatisch gespeichert · " + d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0");
     neuKnopfZeigen();
   }
   // «Neue Planung» im Kopf nur zeigen, wenn schon etwas geplant ist
@@ -861,7 +861,7 @@
       PA.kopieren(text, null, function () {
         var d = new Date();
         Z.kopiert = Z.kopiert || {};
-        Z.kopiert[schluessel] = { pruefwert: PA.pruefwert(text), zeit: d.getHours() + "." + String(d.getMinutes()).padStart(2, "0") };
+        Z.kopiert[schluessel] = { pruefwert: PA.pruefwert(text), zeit: d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0") };
         sichern(); aktualisieren();
       });
     });
