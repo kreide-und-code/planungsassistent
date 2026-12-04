@@ -81,7 +81,12 @@
     t.push("");
     t.push("# Regeln");
     t.push("- Zeiten in 5-Minuten-Schritten; die Summe aller Zeilen ist genau " + k.gesamtMin + " Minuten. Eine Zeile darf keine Lektionsgrenze überschreiten.");
-    t.push("- Die passende Methode hat Vorrang vor der strengen AVIVA-Reihenfolge. Phasen dürfen sich wiederholen und in Schlaufen folgen (z. B. Ankommen, Informieren, Verarbeiten, kurze Zwischenauswertung, erneut Informieren und Verarbeiten, Auswerten). Begründe Abweichungen von der Grundreihenfolge kurz.");
+    // Aufbau, in Schritt 2 gewählt: AVIVA je Lektion oder Lernschlaufen über die ganze Einheit
+    if (k.vorlageArt === "lektion") {
+      t.push("- Aufbau: AVIVA je Lektion. Jede Lektion (" + k.lektionsdauer + " Minuten) enthält alle fünf Phasen in der Grundreihenfolge Ankommen – Vorwissen aktivieren – Informieren – Verarbeiten – Auswerten und endet mit einer Auswertung. Die passende Methode hat Vorrang: Innerhalb einer Lektion dürfen sich Phasen wiederholen (z. B. eine kurze Zwischenauswertung); begründe solche Abweichungen kurz.");
+    } else {
+      t.push("- Aufbau: Lernschlaufen über die ganze Einheit. Die AVIVA-Phasen müssen nicht in jeder Lektion vollständig vorkommen; sie dürfen sich über alle Lektionen hinweg in beliebiger Reihenfolge wiederholen und in Schlaufen folgen (z. B. Ankommen, Informieren, Verarbeiten, kurze Zwischenauswertung, erneut Informieren und Verarbeiten, Auswerten). Die passende Methode hat Vorrang vor der Reihenfolge. Sinnvoll sind ein Ankommen zu Beginn und ein Auswerten am Schluss der Einheit. Begründe die gewählte Abfolge kurz.");
+    }
     t.push("- Eine Methode darf mehrere Phasen abdecken (z. B. ein Gruppenpuzzle mit Informieren und Verarbeiten). Gib dann als phase die Phase an, mit der sie beginnt, und nenne im Feld «ablauf», welche weiteren Phasen sie umfasst (z. B. auch die Auswertung).");
     t.push("- Achte darauf, dass Ergebnisse gesichert werden – als eigene Auswertung oder als Teil einer Methode. Wie oft, richtet sich nach der Passung, nicht nach einem festen Schema.");
     t.push("- Pro Zeile eine kurze Begründung (1–2 Sätze) mit Bezug zu den Unterlagen und eine Quelle (Autor oder Titel bzw. Dateiname, Seite). Wenn du keine passende Stelle findest: quelle leer lassen, nichts erfinden.");

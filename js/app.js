@@ -370,7 +370,7 @@
       schwerpunkt: Z.schwerpunkt, gesamtMin: gesamtMin(), lektionen: Z.dauerEinheit === "lektionen" ? Number(Z.dauerWert) : null,
       lektionsdauer: lektionsdauer(), plan: planZeilen(), hinweise: Z.hinweise, material: Z.material,
       datum: Z.datum ? Z.datum.split("-").reverse().map(function (x, i) { return i < 2 ? String(Number(x)) : x; }).join(".") : "", beginn: beginnMin() !== null ? uhr(0) : "", pausen: pausenListe().slice(0, Math.max(0, anzahlLektionen() - 1)),
-      literatur: !!Z.literaturImPrompt, kiWerkzeug: kiWerkzeug(),
+      literatur: !!Z.literaturImPrompt, kiWerkzeug: kiWerkzeug(), vorlageArt: Z.vorlageArt || "lektion",
       schluesselbegriffe: String(Z.schluessel || "").split(/\s*;\s*/).filter(Boolean), schluesselAngepasst: !!Z.schluesselManuell
     };
   }
@@ -789,7 +789,7 @@
     // Drei Wege als Auswahlkacheln; die Einstellungen des gewählten Wegs erscheinen darunter
     var wege = [
       ["a", "A", "Sofort-Vorschlag", "Aus dem Methodenkatalog, nach festen Regeln – ohne KI, sofort fertig."],
-      ["b", "B", "Mit KI generieren", "Eine KI liest frühere Unterrichtsplanungen und schlägt einen begründeten Plan vor (Claude Code oder KI-Chat)."],
+      ["b", "B", "Mit KI generieren", "Eine KI liest Unterlagen wie frühere Unterrichtsplanungen (Ordner in Claude Code oder Upload im KI-Chat) und schlägt einen begründeten Plan vor."],
       ["c", "C", "Ohne Vorschlag", "Nur die AVIVA-Zeiteinteilung, Methoden selbst wählen."]
     ];
     c.appendChild(el("div", { class: "wege", role: "group", "aria-label": "Weg zum Vorschlag" }, wege.map(function (w) {
@@ -805,13 +805,22 @@
     var panel = el("div", { class: "karte weg-panel formular-raster", id: "weg-panel" });
     c.appendChild(panel);
     var art = Z.vorlageArt || "lektion";
+    function option(wert, titel, text, gewaehlt) {
+      var an = (gewaehlt || art) === wert;
+      return el("label", { class: "inline vorlage-option" + (an ? " aktiv" : "") }, [
+        el("input", { type: "radio", name: "vorlage", id: "vorlage-" + wert, value: wert, checked: an, onchange: function () { Z.vorlageArt = wert; sichern(); renderSchritt2(); fokus("vorlage-" + wert); } }),
+        el("span", {}, [el("strong", { text: titel }), el("br"), el("span", { class: "hilfe", text: text })])
+      ]);
+    }
+    // Weg B: nur zwei Arten; «Ein AVIVA-Durchgang» gilt dort als Lernschlaufe über die ganze Einheit
+    function aufbauWahlKi() {
+      var g = art === "lektion" ? "lektion" : "schlaufen";
+      return el("fieldset", { class: "vorlagen werkzeug-wahl" }, [el("legend", { text: "Aufbau" }),
+        option("lektion", "AVIVA je Lektion", "Jede Lektion durchläuft alle fünf Phasen und endet mit einer Auswertung.", g),
+        option("schlaufen", "Lernschlaufen", "AVIVA-Phasen in beliebiger Reihenfolge über die ganze Einheit, z. B. mehrmals Informieren – Verarbeiten mit Zwischenauswertungen.", g)
+      ]);
+    }
     function aufbauWahl() {
-      function option(wert, titel, text) {
-        return el("label", { class: "inline vorlage-option" + (art === wert ? " aktiv" : "") }, [
-          el("input", { type: "radio", name: "vorlage", id: "vorlage-" + wert, value: wert, checked: art === wert, onchange: function () { Z.vorlageArt = wert; sichern(); renderSchritt2(); fokus("vorlage-" + wert); } }),
-          el("span", {}, [el("strong", { text: titel }), el("br"), el("span", { class: "hilfe", text: text })])
-        ]);
-      }
       return el("fieldset", { class: "vorlagen" }, [el("legend", { text: "Aufbau" }),
         option("lektion", "AVIVA je Lektion", "Jede Lektion hat alle fünf Phasen (5/10/25/40/20 %, Auswerten mind. 10 Min.)."),
         option("ganz", "Ein AVIVA-Durchgang", "Jede Phase einmal, über alle Lektionen verteilt (an den Lektionsgrenzen geteilt)."),
@@ -828,7 +837,7 @@
       }, text: "Zeiteinteilung anlegen →" })]));
       return;
     }
-    if (wegOffen.wahl === "b") { wegB(panel, k, ersetzen); return; }
+    if (wegOffen.wahl === "b") { wegB(panel, k, ersetzen, aufbauWahlKi); return; }
 
     // Weg A: aus dem Katalog
     var kA = panel;
@@ -872,16 +881,20 @@
   }
 
   // Weg B: Planungsauftrag für Claude Code und Laden des Ergebnisses
-  function wegB(kB, k, ersetzen) {
+  function wegB(kB, k, ersetzen, aufbauWahlKi) {
     var chat = k.kiWerkzeug === "chat";
     kB.appendChild(el("h3", { text: "B · Vorschlag mit KI generieren" }));
     // Wahl des Werkzeugs: Claude Code (Ordner, Datei) oder KI-Chat (Upload, JSON im Chat)
     kB.appendChild(kiWerkzeugWahl("ki", renderSchritt2));
+    kB.appendChild(aufbauWahlKi());
     kB.appendChild(el("p", { class: "hilfe" }, chat
       ? ["Die App selbst liest keine Dateien und sendet nichts. Sie erstellt einen Planungsauftrag für den Chat; die Unterlagen (z. B. frühere Unterrichtsplanungen) werden dort hochgeladen. ",
         PA.infoTipp("Datenschutz und Urheberrecht: Die App sendet nichts. Hochgeladene Dateien gehen an den Anbieter des Chats (z. B. OpenAI bei ChatGPT, Google bei Gemini, Microsoft bei Copilot) und werden dort verarbeitet; je nach Anbieter und Einstellung auch zum Training. Bücher nur hochladen, wenn die Lizenz das erlaubt; keine Dateien mit Personendaten von Lernenden. Die Regeln der Schule zu KI-Werkzeugen beachten.", "Datenschutz und Urheberrecht")]
       : ["Die App selbst liest keine Dateien. Sie erstellt einen Planungsauftrag; Claude Code liest die Unterlagen in dem Ordner, in dem es geöffnet wird (z. B. frühere Unterrichtsplanungen), und speichert den Vorschlag als Datei, die hier geladen wird. ",
         PA.infoTipp("Datenschutz und Urheberrecht: Die App sendet nichts. Claude Code verarbeitet die gelesenen Dateien bei Anthropic, um den Vorschlag zu erstellen; veröffentlicht wird nichts. Der Auftrag verlangt eigene Worte statt wörtlicher Übernahmen und Quellenangaben mit Seite. Keine Dateien mit Personendaten von Lernenden in den Ordner legen.", "Datenschutz und Urheberrecht")]));
+    // Den Ordner kennt die App nicht (Browser geben Webseiten keine Ordnerpfade): Er wird beim Öffnen von Claude Code gewählt
+    if (!chat) kB.appendChild(el("p", { class: "hinweis" }, [el("strong", { text: "Ordner der Unterlagen: " }),
+      "Er wird nicht hier eingestellt, sondern beim Öffnen von Claude Code gewählt (siehe Punkt 2 der Anleitung). Claude Code liest alle Unterlagen in diesem Ordner und in weiteren Ordnern, die der Sitzung hinzugefügt werden. Der Planungsauftrag verweist darauf."]));
     kB.appendChild(el("ol", {}, chat ? [
       el("li", { text: "Planungsauftrag kopieren." }),
       el("li", { text: "Einen KI-Chat öffnen (z. B. ChatGPT, Gemini, Copilot), die Unterlagen hochladen und den Auftrag einfügen." }),
