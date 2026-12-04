@@ -1,0 +1,77 @@
+ANLEITUNG – AVIVA-Planungsassistent für den ABU
+
+Start: index.html doppelklicken (oder die GitHub-Pages-Adresse öffnen). Keine Anmeldung,
+keine Installation. Alles bleibt in diesem Browser; die App sendet nichts ins Internet.
+
+SCHRITT 1 – KLASSE UND LERNZIELE
+1. «Profil anlegen»: Beruf, Lehrjahr, Klassengrösse, Sprachniveau, Lektionsdauer, Lehrplan der Klasse,
+   Infrastruktur (Geräte, Beamer, Visualizer, Flipchart, Platz für Bewegung).
+   Keine Namen oder Personendaten von Lernenden eintragen. «Bearbeiten» neben der Profilauswahl;
+   unter «⋯»: Neues Profil, Duplizieren, Exportieren (z. B. zum Austausch im Tandem), Importieren, Löschen.
+2. Block «Thema»: Thema und Unterthema wählen (oder «Eigenes Thema»). Die Schlüsselbegriffe
+   werden aus dem Lehrplan übernommen und lassen sich frei ändern.
+   Block «Lernziele»: Lernziele des Lehrplans ankreuzen (auch aus mehreren Unterthemen). Ein
+   angekreuztes Lernziel lässt sich direkt darunter umformulieren («Original wiederherstellen»
+   setzt es zurück). Lernziele aus anderen Unterthemen und eigene stehen unter «Weitere Lernziele
+   dieser Sequenz»; «Eigenes Lernziel ergänzen» fügt eines hinzu.
+3. Pro Lernziel die Zielebene prüfen (aus dem Verb abgeleitet, änderbar).
+4. Dauer in Lektionen oder Minuten (Standard: 3 Lektionen), optional Datum, Beginn und Pausen
+   (dann zeigt der Verlaufsplan Uhrzeiten) und einen inhaltlichen Schwerpunkt.
+   Weitere Lehrpläne: «Weitere Lehrpläne importieren» – als PDF über eine KI (Umwandlungsauftrag
+   kopieren, Ergebnis einfügen oder als Datei laden; Details: docs/neuen-lehrplan-erfassen.txt)
+   oder direkt als JSON-Datei. Danach im Profil auswählen.
+
+SCHRITT 2 – VORSCHLAG FÜR DIE VERLAUFSPLANUNG (einen Weg wählen)
+Die drei Wege stehen als Kacheln nebeneinander; ein Klick zeigt die Einstellungen des Wegs.
+A Sofort-Vorschlag aus dem Methodenkatalog: Aufbau wählen («AVIVA je Lektion» oder «ein
+  Durchgang» oder «Lernschlaufen» mit wiederholtem Informieren – Verarbeiten – Zwischenauswertung),
+  «Vorschlag erzeugen». Die App wählt pro Zeile die passendste Methode (ohne KI).
+B Vorschlag mit KI generieren: zuerst das KI-Werkzeug wählen (die Wahl bleibt gespeichert).
+  - Claude Code: Planungsauftrag kopieren, Claude Code im Ordner mit den Unterlagen öffnen (z. B.
+    frühere Unterrichtsplanungen; weitere Ordner bei Bedarf der Sitzung hinzufügen) und den Auftrag
+    einfügen. Claude Code speichert den Vorschlag im Unterordner «planungsassistent-vorschlaege» als
+    «vorschlag-<thema>-<datum>-<uhrzeit>.json» (nichts wird überschrieben); diese Datei mit
+    «Vorschlag laden» öffnen.
+  - KI-Chat (z. B. ChatGPT, Gemini, Copilot): Planungsauftrag kopieren, im Chat die Unterlagen
+    hochladen (Bücher nur, sofern die Lizenz das erlaubt) und den Auftrag einfügen. Die KI gibt das
+    JSON in einem Codeblock aus; den Codeblock kopieren, in das Feld «Vorschlag aus dem Chat» einfügen
+    und «Übernehmen» wählen (auch die ganze Antwort geht). Bietet die KI eine Datei an: «Datei laden».
+C Ohne Vorschlag: nur die Zeiteinteilung anlegen.
+
+SCHRITT 3 – VERLAUFSPLAN ANPASSEN
+Oben ein Zeitstrahl: pro Lektion ein Balken mit den Phasen in ihren Farben und Minuten; ein Klick
+springt zur Zeile. Darunter die Tabelle mit allen Zeilen, Lektionen als Zwischenzeilen. Pro Zeile:
+Minuten, Phase, Sozialform, Ablauf und «Hinweis für die KI» ändern; «Methode ändern» zeigt passende
+Vorschläge (mit Passung und Punkterechnung) und den ganzen Katalog; Reihenfolge am Griff ⠿ ziehen.
+Das Menü «⋯» jeder Zeile: Nach oben, Nach unten, Teilen, Zeile löschen (danach «Rückgängig» möglich).
+«+ Phase einfügen» steht am Ende jeder Lektion. Pausen erscheinen als eigene Zeilen.
+Methoden über mehrere Phasen (z. B. Gruppenpuzzle) übernehmen die folgenden freien Zeilen.
+Die Methodenbeschreibungen sind eigene Kurzfassungen: jede Methode vor dem Einsatz mit der
+angegebenen Quelle (Buch und Seite) prüfen. «In Word exportieren» lädt den Plan als Unterrichtsplanung
+(.doc) herunter; Sequenzen speichern, öffnen, exportieren. Allgemeine Hinweise an die KI: Schritt 4.
+
+SCHRITT 4 – PROMPTS
+1. Wählen, was die KI erstellen soll. Standard: «Unterrichtsplanung (Dokument nach Vorlage)» mit
+   Kopftabelle, Verlaufsplanung mit Uhrzeiten und Anhang mit Materialien und Lösungen.
+   Unter «Unterlagen» festlegen, ob die KI Unterlagen einbeziehen soll (bei Claude Code aus dem
+   Arbeitsordner, beim KI-Chat hochgeladene Dateien; die Wahl stammt aus Weg B). Jeder Prompt verlangt aktuelle Beispiele
+   aus SRF, Tages-Anzeiger oder NZZ (mit Datum und Link) und einen Bezug zum Beruf.
+2. Karte 1: «Material-Prompt kopieren» und in einen KI-Chat einfügen. Ergebnis kritisch lesen,
+   besonders [PRÜFEN]. Der Text des Prompts lässt sich mit «Prompt anzeigen» aufklappen.
+3. Karte 2: «Prüf-Prompt kopieren», Ergebnis am Ende einfügen und (gern in einem anderen Chat) prüfen lassen.
+4. Verbesserungen übernehmen. Die Verantwortung für den Unterricht bleibt bei der Lehrperson.
+
+AUFBAU
+Die Schritte werden nacheinander freigeschaltet (✓ = erledigt): Schritt 2 braucht ein Profil und
+ein Lernziel, Schritt 3 und 4 einen Vorschlag. Der Stepper bleibt beim Scrollen oben, «Zurück» und
+«Weiter» bleiben unten sichtbar; rechts im Stepper steht, wann zuletzt automatisch gespeichert wurde.
+Weniger Wichtiges ist zugeklappt (Pfeil zum Öffnen); das «i» zeigt kurze Hinweise. Löschen und
+Ersetzen fragen in einem eigenen Dialog nach.
+
+GUT ZU WISSEN
+- Neu beginnen: «Neue Planung» oben rechts im Kopf (erscheint, sobald etwas geplant ist) leert nur die
+  aktuelle Planung; Profile, Sequenzen und Lehrpläne bleiben.
+- Daten liegen nur in diesem Browser. Browserdaten löschen = Profile und Sequenzen weg.
+  Darum ab und zu exportieren. Die aktuelle Planung wird laufend automatisch gespeichert.
+- Der Sofort-Vorschlag folgt festen Regeln (Schritt 2, «Wie entstehen die Vorschläge?»), ohne KI.
+- Weg B: Claude Code verarbeitet die gelesenen Unterlagen bei Anthropic; veröffentlicht wird nichts.

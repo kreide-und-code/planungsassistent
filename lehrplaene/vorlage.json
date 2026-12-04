@@ -1,0 +1,39 @@
+{
+  "id": "schule-niveau-jahr",
+  "titel": "Schullehrplan Allgemeinbildung …, Ausgabe …",
+  "schule": "",
+  "niveau": "",
+  "ausgabe": "",
+  "quelle": "Dateiname oder Link des öffentlichen Lehrplans",
+  "hinweise_umwandlung": [],
+  "themen": [
+    {
+      "id": "SLP1",
+      "titel": "",
+      "lernfeld": "",
+      "lektionen": 12,
+      "zeitpunkt": "",
+      "seite": 1,
+      "leitidee": "",
+      "unterthemen": [
+        {
+          "titel": "",
+          "lernziele": [
+            { "nr": "1.1.1", "text": "" }
+          ],
+          "schluesselbegriffe": [],
+          "verknuepfung_ges_suk": []
+        }
+      ],
+      "wahlteil": [
+        {
+          "titel": "",
+          "lernziele": [
+            { "nr": "SLP1-W1", "text": "" }
+          ]
+        }
+      ]
+    }
+  ],
+  "suk": []
+}

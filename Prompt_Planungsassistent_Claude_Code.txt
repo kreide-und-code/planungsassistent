@@ -1,0 +1,200 @@
+PROMPT FÜR CLAUDE CODE – AVIVA-PLANUNGSASSISTENT
+=================================================
+
+Vorbereitung (nicht mitkopieren):
+- Projektordner anlegen, z. B. "planungsassistent".
+- Darin einen Unterordner "quellen" anlegen und diese vier PDFs hineinlegen:
+  SLP2025_K3.pdf, BG2_3.5_ROEMER_2014_Methodenkochbuch.pdf,
+  BG2_3.6_WIECHMANN_et_al_2016_12_Unterrichtsmethoden.pdf,
+  BG2_3.7_BERNET_et_al_2023_Methodensammlung.pdf
+- In Claude Code den Projektordner wählen und in den Plan-Modus wechseln.
+- Ab der nächsten Linie alles kopieren und einfügen.
+
+----------------------------------------------------------------------
+
+# Auftrag
+
+Wir sind zwei angehende ABU-Lehrpersonen (Allgemeinbildender Unterricht an Berufsfachschulen, Kanton Zürich). Für einen Leistungsnachweis an der PH Zürich (Variante B2 «Unterrichten mit KI») bauen wir einen Planungsassistenten.
+
+Der Assistent führt eine Lehrperson von einem Lernziel aus dem Schullehrplan zu einer Unterrichtssequenz nach AVIVA. Er schlägt pro Phase passende Methoden aus einem geprüften Katalog vor und erzeugt daraus zwei kopierbare Prompts: einen Material-Prompt, mit dem ein beliebiger KI-Chat Verlaufsplan, Material und Lernkontrolle erstellt, und einen Prüf-Prompt, der dieses Ergebnis kritisch überprüft.
+
+Bitte arbeite in Etappen (siehe unten) und halte nach jeder Etappe an, damit wir prüfen können. Erstelle zuerst einen Plan und warte auf unsere Freigabe.
+
+# Feste Rahmenbedingungen
+
+1. Kostenlos und ohne Server: reine HTML-, CSS- und JavaScript-Dateien. Kein Backend, kein API-Schlüssel, keine Anmeldung, kein Tracking, keine externen Bibliotheken oder CDNs. Die App muss durch Doppelklick auf index.html auch offline laufen (file://) und später über GitHub Pages veröffentlicht werden können.
+   Wichtig: Unter file:// funktioniert fetch() auf lokale JSON-Dateien nicht. Lege die mitgelieferten Daten deshalb als JS-Dateien ab, die per <script src> geladen werden (z. B. window.LEHRPLAENE.push({...})).
+2. Sprache: Deutsch, Schweizer Rechtschreibung (immer «ss», nie «ß»). Einfache, klare Bedienung für Lehrpersonen ohne Technikkenntnisse.
+3. Datenschutz: Die App speichert nur im Browser (localStorage) und sendet nichts. In Klassenprofilen sind keine Namen, Gesundheitsangaben oder anderen Personendaten von Lernenden erlaubt. Zeige diesen Hinweis direkt beim Formular an.
+4. Urheberrecht: Die Methodenbücher in /quellen sind geschützt (das Buch von Wiechmann et al. untersagt ausdrücklich Weitergabe und Einstellen in Netzwerke). Deshalb:
+   - Keine wörtlichen Passagen, Tabellen oder Abbildungen aus den Methodenbüchern übernehmen. Methoden nur in eigenen Worten und knapp beschreiben, immer mit Quelle und Seitenzahl.
+   - Der Ordner /quellen darf nie veröffentlicht werden: Lege eine .gitignore an, die /quellen ausschliesst.
+   - Der Schullehrplan ist öffentlich und darf genutzt werden. Lernziele daraus übernimmst du wörtlich und mit Nummer.
+5. Barrierearm und responsiv: gut lesbar auf Laptop und Tablet, mit Tastatur bedienbar, ausreichende Kontraste.
+
+# Datenmodell
+
+## A) Schullehrpläne (mehrere, auswählbar)
+
+Jeder Plan ist eine eigene Datei im Ordner /lehrplaene, z. B. /lehrplaene/abzh-k3-2025.js. Struktur:
+
+{
+  id: "abzh-k3-2025",
+  titel: "Schullehrplan Allgemeinbildung ABZH, Kern 3, Ausgabe 2025",
+  schule: "Allgemeine Berufsschule Zürich",
+  niveau: "Kern 3",
+  quelle: "SLP2025_K3.pdf",
+  themen: [
+    {
+      id: "SLP6",
+      titel: "Staatsaufbau und Politik",
+      lernfeld: "Politik und Soziales",
+      lektionen: 18,
+      zeitpunkt: "3. und 4. Semester",
+      leitidee: "...",
+      unterthemen: [
+        {
+          titel: "Formen des Staates und der Regierung",
+          lernziele: [ { nr: "3.6.4", text: "die Unterschiede zwischen der direkten, halbdirekten und indirekten Demokratie aufzeigen" } ],
+          schluesselbegriffe: ["Bundesstaat", "Demokratie", "..."],
+          verknuepfung_ges_suk: ["..."]
+        }
+      ],
+      wahlteil: [ { titel: "...", lernziele: ["..."] } ]
+    }
+  ],
+  suk: []   // optional: Sprache und Kommunikation pro Lehrjahr, nur wenn sauber extrahierbar
+}
+
+Anforderungen:
+- Extrahiere aus /quellen/SLP2025_K3.pdf alle Schullehrplanthemen (SLP 1–12) vollständig. Das PDF enthält breite Tabellen; prüfe jede Zeile sorgfältig, damit Lernziele, Schlüsselbegriffe und Verknüpfungen nicht vertauscht werden.
+- Im PDF widersprechen sich teilweise die Übersicht (Seite 5) und die Kopfzeilen der Themenseiten, z. B. beim Lernfeld oder bei der Lektionenzahl. Entscheide solche Fälle nicht stillschweigend: Übernimm die Angabe der Themenseite und führe jede Abweichung in /docs/pruefliste.txt auf.
+- Mehrere Pläne: Im Tool wählt man zuerst den Plan. Zusätzlich gibt es die Funktion «Lehrplan importieren» (JSON-Datei mit derselben Struktur, Validierung mit verständlichen Fehlermeldungen, Speicherung in localStorage). So können wir weitere öffentliche Pläne ohne Programmierung ergänzen.
+- Lege /lehrplaene/vorlage.json (leere Struktur) und eine kurze Anleitung /docs/neuen-lehrplan-erfassen.txt an. Die Anleitung enthält einen fertigen Prompt, mit dem man einen weiteren Lehrplan aus einem PDF in diese Struktur übertragen lassen kann.
+
+## B) Methodenkatalog
+
+Datei /daten/methoden.js. Pro Methode:
+
+{
+  id: "kugellager",
+  name: "Kugellager",
+  aliase: ["Karussell"],
+  kurzbeschreibung: "1–2 Sätze in eigenen Worten",
+  ablauf: ["Schritt 1 in eigenen Worten", "Schritt 2", "..."],
+  aviva: ["vorwissen", "verarbeiten", "auswerten"],   // ankommen | vorwissen | informieren | verarbeiten | auswerten
+  zielebenen: ["wissen", "verstehen", "anwenden", "beurteilen"],
+  dauer_min: 10, dauer_max: 20,
+  sozialformen: ["partnerarbeit"],                   // einzelarbeit | partnerarbeit | gruppenarbeit | plenum
+  gruppengroesse: "ab 8 Lernenden",
+  raum: "Platz für zwei Stuhlkreise",                  // oder "normal"
+  geraete: "keine",                                    // keine | optional | notwendig
+  vorbereitung: "gering",                              // gering | mittel | hoch
+  sprachanforderung: "mittel",                         // niedrig | mittel | hoch
+  eignet_sich_fuer: "...", stolpersteine: "...",
+  quellen: [ { werk: "Römer 2014, Methodenkochbuch", seite: 18 } ],
+  geprueft: false                                      // setzen wir nach unserer Kontrolle auf true
+}
+
+Anforderungen:
+- Werte alle drei Methodenbücher aus: Römer (Methodenkochbuch, 20 Methoden), Bernet et al. (Methodensammlung; das PDF ist gescannt, lies die Seiten als Bilder) und Wiechmann/Wildhirt (12 Unterrichtsmethoden; das sind grössere Methodenmuster wie Gruppenpuzzle, Stationenarbeit oder Rollenspiel).
+- Führe Methoden, die in mehreren Büchern vorkommen, zu einem Eintrag mit mehreren Quellen zusammen.
+- Die AVIVA-Zuordnung, Zielebenen, Dauer und Sozialform sind didaktische Einschätzungen. Leite sie aus den Hinweisen in den Büchern ab (z. B. «Didaktischer Ort» bei Römer). Wo ein Buch nichts sagt, schätze vorsichtig und markiere den Eintrag in /docs/pruefliste.txt.
+- Ergänze die Methode «KI-Übungstutor» (Phase Verarbeiten, Lernende üben mit einem vorbereiteten Tutor-Prompt) mit Quelle «eigene Methode».
+- Alle Einträge starten mit geprueft: false. In der App ist sichtbar, ob eine Methode geprüft ist.
+
+## C) Klassenprofile (speicherbar)
+
+Felder: Profilname (z. B. «ORT 2a – Orthopädist:innen EFZ»), Beruf, Lehrjahr, ungefähre Klassengrösse, Standard-Lehrplan, Sprachniveau (A2/B1/B2), Vorwissen (Freitext), unterschiedliche Lernvoraussetzungen (Freitext, ohne Personendaten), Infrastruktur (Geräte: keine/einige/alle; Beamer ja/nein; Raum: Platz für Bewegung ja/nein), Lektionsdauer in Minuten (Standard 45), Notizen.
+
+Funktionen: speichern, laden, bearbeiten, duplizieren, löschen (mit Rückfrage). Das zuletzt verwendete Profil wird beim Öffnen automatisch geladen. Export und Import aller Profile als JSON-Datei, damit wir sie im Tandem austauschen und sichern können. Hinweis anzeigen, dass Daten nur in diesem Browser gespeichert sind.
+
+# Ablauf in der App (vier Schritte, als Stepper)
+
+Schritt 1 – Klasse und Lehrplan
+- Klassenprofil wählen oder neu anlegen.
+- Die Lehrperson wählt das Thema bei jeder Planung selbst. Kein Thema ist fest eingebaut oder bevorzugt; die App funktioniert für jedes Thema gleich.
+- Lehrplan wählen (vorausgewählt aus dem Profil), dann Thema, Unterthema und ein oder mehrere Lernziele (mit Nummer und Originaltext). Auch Themen aus dem Wahlteil sind wählbar.
+- Alternativ «Eigenes Thema»: Titel und Lernziel frei eingeben, optional mit Verweis auf ein passendes Lernziel aus dem Plan. Im Material-Prompt wird dann klar gekennzeichnet, dass das Lernziel nicht aus dem Lehrplan stammt.
+- Dauer der Sequenz (Anzahl Lektionen oder Minuten) und optional ein inhaltlicher Schwerpunkt, z. B. ein aktueller Anlass oder ein Bezug zum Beruf der Klasse.
+- Das Tool schlägt eine konkretisierte Lernzielformulierung vor («Die Lernenden können …»), die man frei bearbeiten kann. Der Originaltext aus dem Lehrplan bleibt sichtbar.
+
+Schritt 2 – Methoden pro AVIVA-Phase
+- Zeitbudget pro Phase mit sinnvollen Standardanteilen, die man anpassen kann; die Summe muss der Gesamtdauer entsprechen (Warnung bei Abweichung).
+- Pro Phase zwei bis drei Vorschläge aus dem Katalog nach transparenten Regeln, kein Zufall und keine KI:
+  - Phase passt, Dauer passt ins Zeitbudget der Phase.
+  - Ausschluss, wenn Infrastruktur fehlt (Geräte, Raum).
+  - Zielebene aus dem Verb des Lernziels ableiten (z. B. nennen/aufzählen → Wissen; erklären/beschreiben → Verstehen; anwenden/berechnen/erstellen → Anwenden; beurteilen/vergleichen/Stellung nehmen → Beurteilen) und passende Methoden bevorzugen.
+  - Sprachanforderung zum Sprachniveau der Klasse passend.
+  - Abwechslung bei den Sozialformen über die Sequenz hinweg.
+  - Geprüfte Methoden leicht bevorzugen.
+- Bei jedem Vorschlag in einem Satz anzeigen, warum er passt, plus Dauer, Sozialform, Vorbereitung, Quelle und Prüfstatus. Details (Ablauf, Stolpersteine) aufklappbar.
+- Die Lehrperson wählt pro Phase eine Methode aus, kann Vorschläge verwerfen oder eine andere Methode aus dem ganzen Katalog (mit Filter und Suche) wählen.
+
+Schritt 3 – Übersicht
+- Druckbarer Verlaufsplan-Entwurf als Tabelle: Phase, Zeit, Methode, Sozialform, Kurzablauf. Ohne KI, direkt aus den Auswahlen.
+- Sequenz speichern und später wieder öffnen (localStorage), ebenfalls exportierbar.
+
+Schritt 4 – Prompts
+- Material-Prompt und Prüf-Prompt, je mit Knopf «Kopieren» und «Als .txt herunterladen». Kurze Anleitung dazu: Prompt in einen KI-Chat einfügen, Ergebnis prüfen, dann den Prüf-Prompt zusammen mit dem Ergebnis einfügen.
+
+# Inhalt des Material-Prompts (wird aus den Eingaben zusammengesetzt)
+
+- Rolle: erfahrene ABU-Lehrperson in der Schweiz.
+- Klassenprofil (Beruf, Lehrjahr, Grösse, Sprachniveau, Vorwissen, Voraussetzungen, Infrastruktur).
+- Lehrplan mit Thema, Lernziel-Nummern und Originaltexten sowie konkretisiertes Lernziel. Anweisung: Lehrplaninhalte nicht verändern oder ergänzen.
+- Gewählte Methoden pro Phase mit Zeit und Kurzablauf.
+- Gewünschtes Ergebnis:
+  1. Verlaufsplan als Tabelle (Zeit, Phase, Tätigkeit Lehrperson, Tätigkeit Lernende, Sozialform, Material).
+  2. Alle Arbeitsaufträge und Materialien, direkt einsetzbar, im Sprachniveau der Klasse und mit Berufsbezug.
+  3. Differenzierung: Basis- und Erweiterungsaufgaben.
+  4. Kurze Lernkontrolle mit Lösungshinweisen oder Beurteilungskriterien. Dazu: Welche Leistung der Lernenden wird sichtbar, und wie würde eine KI-Nutzung durch die Lernenden die Aussagekraft verändern?
+- Regeln: Schweizer Rechtschreibung ohne «ß»; bei politischen Themen ausgewogen und ohne eigene Position (Beutelsbacher Konsens: Überwältigungsverbot, Kontroversität, Schülerorientierung); konkrete Fakten wie Zahlen, Fristen und Quoren mit [PRÜFEN] markieren und eine offizielle Quelle nennen (z. B. admin.ch, ch.ch, parlament.ch); keine Personendaten.
+
+# Inhalt des Prüf-Prompts
+
+Der Prüf-Prompt bittet die KI, ein eingefügtes Ergebnis kritisch zu prüfen und eine Tabelle «Kriterium – Befund – Verbesserungsvorschlag» zu liefern:
+- Passung zwischen Lernziel, Aktivitäten und Lernkontrolle (Constructive Alignment)
+- realistisches Zeitbudget pro Phase
+- Aktivierung der Lernenden (Anteil Eigenaktivität)
+- Sprachniveau und Verständlichkeit
+- Fachliche Richtigkeit, insbesondere aller [PRÜFEN]-Stellen
+- Neutralität bei kontroversen Themen
+- Differenzierung und Chancengerechtigkeit
+- Aussagekraft der Lernkontrolle bei möglicher KI-Nutzung durch Lernende
+
+# Dateistruktur (Vorschlag, darfst du begründet anpassen)
+
+/index.html
+/css/style.css
+/js/app.js (Stepper, Zustand), /js/profile.js, /js/lehrplaene.js, /js/empfehlung.js, /js/prompts.js
+/lehrplaene/abzh-k3-2025.js, /lehrplaene/vorlage.json
+/daten/methoden.js
+/docs/anleitung.txt (Bedienung für Lehrpersonen, max. 1 Seite)
+/docs/funktionen.txt (kompakte Dokumentation der wichtigsten Funktionen für die Abgabe)
+/docs/pruefliste.txt (alles, was wir kontrollieren müssen)
+/docs/neuen-lehrplan-erfassen.txt
+/pruefen.js (Node-Skript ohne Abhängigkeiten: prüft Datenstruktur, eindeutige IDs, gültige AVIVA-Werte, fehlende Felder)
+/CLAUDE.md (Projektregeln aus diesem Prompt in Kurzform, damit spätere Sitzungen sie kennen)
+/.gitignore (mindestens /quellen)
+
+# Vorgehen in Etappen – nach jeder Etappe anhalten
+
+Etappe 1 – Plan: Lies die vier PDFs kurz an und schlage Architektur, Datenmodell und Empfehlungslogik vor. Nenne Unklarheiten. Warte auf Freigabe.
+
+Etappe 2 – Stichprobe: Extrahiere nur SLP 3 und SLP 6 aus dem Schullehrplan sowie fünf Methoden (mindestens eine aus jedem Buch). Zeige uns die Einträge zur Kontrolle.
+
+Etappe 3 – Daten vollständig: ganzer Schullehrplan Kern 3 und ganzer Methodenkatalog. Führe pruefen.js aus. Gib uns die Prüfliste mit allen unsicheren Stellen.
+
+Etappe 4 – App: Schritte 1 bis 4, Klassenprofile, Lehrplanauswahl und -import, Speichern und Export.
+
+Etappe 5 – Test und Dokumentation:
+- Die folgenden Testfälle dienen nur zur Kontrolle. Nichts davon wird in der App als Standard oder Beispiel fest eingebaut.
+- Klassenprofil «Orthopädist:innen EFZ, 2. Lehrjahr», ca. 12 Lernende, Sprachniveau B1, BYOD möglich.
+- Testfall 1: Lehrplan ABZH Kern 3, ein Thema aus dem Lernfeld Politik und Soziales, ein Lernziel, 2 Lektionen à 45 Minuten.
+- Testfall 2: ein Thema aus einem anderen Lernfeld (z. B. Selbstorganisation), 1 Lektion.
+- Testfall 3: «Eigenes Thema» mit frei formuliertem Lernziel.
+- Prüfe: Läuft alles unter file:// ohne Fehlermeldung in der Konsole? Bleiben Profile nach Neuladen erhalten? Funktionieren Export und Import? Stimmen die Zeitsummen? Sind die Vorschläge plausibel begründet? Enthält der Material-Prompt alle Angaben?
+- Schreibe danach /docs/anleitung.txt und /docs/funktionen.txt.
+
+Wichtig für alle Etappen: Erfinde keine Inhalte aus dem Lehrplan oder den Büchern. Wenn du etwas nicht sicher lesen kannst, markiere es, statt zu raten.

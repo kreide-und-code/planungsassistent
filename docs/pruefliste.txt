@@ -1,0 +1,135 @@
+PRÜFLISTE – alles, was wir von Hand kontrollieren müssen
+=========================================================
+Stand: Etappe 3 (ganzer Lehrplan Kern 3, ganzer Methodenkatalog)
+Markierung: [ ] offen   [x] erledigt
+Automatische Prüfung: «node pruefen.js» -> 0 Fehler, 1 Hinweis (3.2.5 doppelt, siehe A3).
+
+A) SCHULLEHRPLAN (SLP2025_K3.pdf)
+=================================
+Seitenangaben = gedruckte Seitenzahl. PDF-Seite = gedruckte Seite + 2.
+Übersicht = S. 5. Themen: SLP 1 S. 7 … SLP 12 S. 18 (je eine Seite).
+Kontrolle Vollständigkeit: Im PDF-Text stehen 91 Lernziel-Nummern; erfasst sind 91
+Lernziele (+ 28 Wahlteil-Lernziele ohne Nummer).
+
+A1) Abweichungen Übersicht (S. 5) <-> Themenseite  (Regel: Themenseite gilt)
+[ ] SLP 3 «Mitreden in der Politik»: Übersicht = Spalte Lernfeld 2 «Politik und Soziales»,
+    Themenseite = «Lernfeld 1 | Selbstorganisation». Übernommen: Selbstorganisation.
+    Inhaltlich wirkt die Kopfzeile wie ein Druckfehler – bitte entscheiden.
+[ ] SLP 4 «Auf dem Markt»: Übersicht = 18 Lektionen, Themenseite = 12 Lektionen.
+    Übernommen: 12.
+[ ] SLP 8: Übersicht «Globale Herausforderung», Themenseite «Globale Herausforderungen».
+    Übernommen: «Globale Herausforderungen».
+[ ] Alle anderen Themen: Lernfeld und Lektionen stimmen überein.
+[ ] Die Spaltenzuordnung der Übersicht habe ich aus der Textposition abgeleitet (breite
+    Tabelle). Bitte S. 5 von Auge bestätigen, v. a. SLP 3.
+
+A2) Feld «zeitpunkt»
+[ ] Themenseiten nennen keinen Zeitpunkt; übernommen aus Übersicht S. 5:
+    SLP 1–4 «1. und 2. Semester», SLP 5–7 «3. und 4. Semester»,
+    SLP 8–11 «5. und 6. Semester», SLP 12 «8. Semester».
+[ ] Lernfeld 4 «Kunst» (Kultur-Thema) und die Vertiefungsarbeit sind keine SLP-Themen
+    mit Lernzielen und wurden nicht erfasst.
+
+A3) Nummern
+[ ] SLP 2: Die Nummer 3.2.5 kommt zweimal vor («Chancen und Risiken des Online-Kaufs» und
+    «Ziele und Aufgaben von Konsumentenschutzorganisationen»). Beide so übernommen und mit
+    Hinweis markiert. Vermutlich ist die zweite 3.2.6 und die folgende 3.2.7.
+[ ] Nummern im PDF teils mit, teils ohne Schlusspunkt -> einheitlich ohne Punkt erfasst.
+[ ] Wahlteil-Lernziele haben keine Nummer -> eigene Kennung SLPx-Wn.
+
+A4) Fragwürdige Stellen im Original (wörtlich übernommen, nicht korrigiert)
+[ ] SLP 1 und SLP 2: «ZBG/OR» (vermutlich «ZGB/OR»).
+[ ] SLP 2, Schlüsselbegriffe «Finanzierung und Kaufverträge»: Die Begriffe von SLP 1
+    «Rechtsgrundlagen» (beschränkte Handlungsfähigkeit … Vertragsmängel; ZBG/OR) stehen hier
+    nochmals, direkt gefolgt von «Barkauf» ohne Semikolon. Wahrscheinlich ein Kopierfehler
+    im SLP. Ich habe «ZBG/OR» und «Barkauf» als zwei Begriffe getrennt.
+[ ] SLP 2, Wahlteil «Verschuldung»: Satz unvollständig («… mit demjenigen jener vergleichen;
+    die in die Schuldenfalle tappen»).
+[ ] SLP 6, Verknüpfung: «Einfluss der vierten Gewalt analysieren vergleichen» (fehlt «und»?).
+[ ] SLP 6, Wahlteil: «Die eigene Wohngemeinde vorstellen» (grosses D).
+[ ] SLP 9, Lernziel 3.9.4: «Ziele und Aktivitäten internationaler Organisationen erklären/NGO».
+[ ] SLP 9, Schlüsselbegriffe: «Osterweiterung Kommission» ohne Semikolon -> als zwei
+    Begriffe erfasst. «Médecines sans frontières» (Schreibweise im Original).
+[ ] SLP 9: «UN-General-versammlung» -> als «UN-Generalversammlung» erfasst.
+[ ] SLP 10, Lernziel 3.10.6: «Den Sexismus in den Medien beschreiben» (grosses D).
+[ ] SLP 12: «Bewerbungs-schreiben» -> als «Bewerbungsschreiben» erfasst.
+[ ] SLP 5 und 7: «CO²» (hochgestellte 2 statt tiefgestellt) – wie im Original.
+
+A5) Allgemein
+[ ] Silbentrennungen aus dem PDF habe ich zusammengezogen. Stichprobe gegen das PDF machen.
+[ ] Zuordnung Schlüsselbegriffe/Verknüpfungen zu den Unterthemen (Tabellenzeilen) bei
+    jedem Thema kontrollieren. Heikel waren: SLP 2 (Zeile «Finanzierung …»), SLP 8, SLP 9.
+[ ] «suk» bleibt leer: Der Teil Sprache und Kommunikation (S. 19–22) ist ein mehrspaltiges
+    Raster ohne Nummern und lässt sich nicht sauber extrahieren.
+
+B) METHODENKATALOG (93 Einträge, alle geprueft: false)
+======================================================
+Aufteilung: 74 Bausteine, 10 Muster, 6 Auflockerungsspiele, 3 Hilfsmethoden.
+Quellen: Römer 21, Bernet 73, Wiechmann 12; 12 Einträge haben mehrere Quellen.
+Die eigene Methode «KI-Übungstutor» wurde entfernt (noch nicht ausgearbeitet).
+Hinweis aus pruefen.js: «klebepunkte» hat keine Zielebene (erfasst Interessen, kein
+Lernziel) – bewusst so.
+ENTSCHEID: Der Katalog wird nicht als Ganzes geprüft. Die App weist bei jeder Methode darauf hin,
+sie vor dem Einsatz mit der angegebenen Quelle (Buch, Seite) zu prüfen. Fehler, die dabei
+auffallen, hier notieren und in daten/methoden.js korrigieren.
+
+B1) Allgemein
+[ ] Alle Beschreibungen sind eigene Formulierungen. Bitte prüfen, ob eine Stelle zu nah am
+    Original ist (Urheberrecht!), besonders bei sehr kurzen Bernet-Karten.
+[ ] Pro Eintrag nennt das Feld «geschaetzt», welche Werte NICHT aus dem Buch stammen.
+    Grundsätzlich geschätzt: Dauer, Sprachanforderung, Gruppengrösse, Vorbereitung
+    (die Bücher machen dazu kaum Angaben).
+[ ] AVIVA bei Bernet: aus der Kapitelgliederung abgeleitet (Kennenlernen/Anfangsphase ->
+    ankommen/vorwissen; Information -> informieren; Verarbeitung -> verarbeiten;
+    Abschluss/Gesamtauswertung -> auswerten). Kennenlernen = «ankommen» ist unsere Deutung.
+[ ] Stolpersteine mit «[von uns ergänzt]» stammen nicht aus dem Buch; «[keine Angaben im
+    Buch]» = Bernet nennt nichts.
+[ ] Römer: Auftrag sprach von 20 Methoden, das Inhaltsverzeichnis listet 21 (inkl.
+    Partner/-innen-Wahl-Methoden). Alle 21 erfasst; Partnerwahl als «hilfsmethode».
+[ ] Römer, Inhaltsverzeichnis: «Lerntempoduett 29» – steht tatsächlich auf S. 20.
+[ ] Wiechmann: Seitenzahlen sind Buchseiten (PDF-Seite = Buchseite + 1). Autorennamen
+    mit «ß» (z. B. Rößer) in Schweizer Schreibweise («Rösser») erfasst.
+
+B2) Zusammengeführte Einträge (bitte bestätigen)
+[ ] Gruppenpuzzle: Römer 12 + Bernet 16 + Wiechmann 52–64.
+[ ] Didaktische Weiche (Römer 8) + «Verschiedene Lernangebote» (Bernet 24): gleiches Prinzip.
+[ ] Lerntempoduett (Römer 20) + «Tempo-Duett» (Bernet 19).
+[ ] Struktur-Lege-Technik (Römer 38) + «Struktur legen» (Bernet 30).
+[x] Hitparade: getrennt (Entscheid C2) in «Hitparade (Gewichten in Gruppen)» (Römer 16)
+    und «Hitparade (Klebepunkte)» (Bernet 11, 41).
+[ ] Partnerinterview: Römer 26 (Stoff festigen) + Bernet 4, 9, 38 (Kennenlernen, Vorwissen,
+    Rückblick). Ein Eintrag mit mehreren AVIVA-Phasen – ok?
+[ ] Blitzlicht (Römer 6, Bernet 8, 38), Kugellager (Römer 18, Bernet 10), Sortieraufgabe
+    (Römer 36, Bernet 10, 29), Netzwerk (Römer 24, Bernet 28), Domino (Römer 10, Bernet 27),
+    Aquarium (Römer 4, Bernet 26), Vier-Ecken (Römer 42, Bernet 25).
+[ ] Vier-Ecken: Römer = Ecke nach Interesse, Bernet = Ecke nach Zustimmung -> Varianten.
+
+B3) Bewusst NICHT zusammengeführt (ähnlich, aber eigenständig)
+[ ] Strukturierte Kontroverse (Römer) vs. Pro-Kontra (Bernet).
+[ ] Rollenspiel (Wiechmann) vs. Partner-Rollenspiel (Bernet).
+[ ] Stationenarbeit (Wiechmann, Muster) vs. Impulskarussell (Bernet, Baustein).
+[ ] Gruppenpuzzle vs. Partnerpuzzle (Bernet).
+[ ] WebQuest (Wiechmann) vs. Internet-Recherche (Bernet).
+
+B4) Einordnungen, die ihr entscheiden müsst
+[ ] Muster mit Mindestdauer (alle geschätzt): Frontalunterricht 1, Direkte Instruktion 1,
+    Fallstudie 2, Stationenarbeit 2, Entdeckendes Lernen 2, WebQuest 2, Wochenplanarbeit 3,
+    Lehrstück 4, Werkstattarbeit 4, Projektmethode 4 Lektionen (Frey: erstes Projekt ab
+    ca. drei Stunden).
+[ ] Rollenspiel als Baustein (45–90 Min.), nicht als Muster – ok?
+[ ] Auflockerungsspiele (Spiegelpantomime, Fruchtsalat, Atome-Moleküle, Pferderennen,
+    Böse Zahl, Dirigentenspiel) und Hilfsmethoden (Partnerwahl, Themenspeicher, Grad mache)
+    werden nicht automatisch vorgeschlagen, sind aber im Katalog wählbar.
+[ ] Kennenlernmethoden (Namensschild, Porträt, Gegenstände, Inselspiel) ohne Zielebene;
+    sie werden nur für «Ankommen» vorgeschlagen.
+[ ] Methoden mit «deckt_mehrere_phasen» (z. B. Gruppenpuzzle, Lerntempoduett, Strukturierte
+    Kontroverse, Gruppenrallye, alle Muster): Die App legt für sie die Zeitbudgets der
+    betroffenen Phasen zusammen (Vorschlag aus Etappe 2, Frage C1).
+[ ] KI wie ChatGPT: «geraete: notwendig» -> wird bei Profil
+    «Geräte: keine» ausgeschlossen.
+
+C) OFFENE FRAGEN AN EUCH
+========================
+[x] C1: Zeitbudget zusammenlegen bei «deckt_mehrere_phasen» – bestätigt.
+[x] C2: Hitparade getrennt – erledigt.
+[x] C3: SLP 3 Lernfeld bleibt wie auf der Themenseite (Selbstorganisation) – bestätigt.

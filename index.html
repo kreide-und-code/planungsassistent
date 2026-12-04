@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AVIVA-Planungsassistent ABU</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skiplink" href="#inhalt">Zum Inhalt springen</a>
+
+  <header class="kopf">
+    <div class="kopf-innen">
+      <h1>AVIVA-Planungsassistent <span class="untertitel">Allgemeinbildender Unterricht</span></h1>
+      <p class="datenschutz-kurz">Alle Daten bleiben in diesem Browser. Die App sendet nichts ins Internet.</p>
+    </div>
+    <nav class="stepper" aria-label="Planungsschritte">
+      <ol>
+        <li><button type="button" data-schritt="1"><span class="nr">1</span> Klasse und Lernziele</button></li>
+        <li><button type="button" data-schritt="2"><span class="nr">2</span> Vorschlag</button></li>
+        <li><button type="button" data-schritt="3"><span class="nr">3</span> Verlaufsplan anpassen</button></li>
+        <li><button type="button" data-schritt="4"><span class="nr">4</span> Prompts</button></li>
+      </ol>
+      <div class="kopf-aktionen">
+        <button type="button" id="btn-neue-planung" class="kopf-knopf" hidden>Neue Planung</button>
+        <span id="speicherstatus" class="speicherstatus" aria-live="off"></span>
+      </div>
+    </nav>
+  </header>
+
+  <div id="meldung" class="meldung" role="status" aria-live="polite" hidden></div>
+
+  <main id="inhalt" tabindex="-1">
+    <section id="schritt-1" class="schritt" aria-labelledby="titel-1">
+      <h2 id="titel-1">Schritt 1 – Klasse und Lernziele</h2>
+      <p class="einleitung">Für wen und wie lange wird geplant, und was sollen die Lernenden am Ende können?</p>
+      <div class="zwei-spalten">
+        <div id="bereich-profil"></div>
+        <div id="bereich-dauer"></div>
+      </div>
+      <div id="bereich-lehrplan"></div>
+    </section>
+
+    <section id="schritt-2" class="schritt" aria-labelledby="titel-2" hidden>
+      <h2 id="titel-2">Schritt 2 – Vorschlag für die Verlaufsplanung</h2>
+      <p class="einleitung">Einen Weg zum ersten Verlaufsplan wählen. Jeder Vorschlag lässt sich in Schritt 3 frei anpassen.</p>
+      <div id="bereich-vorschlag"></div>
+    </section>
+
+    <section id="schritt-3" class="schritt" aria-labelledby="titel-3" hidden>
+      <h2 id="titel-3">Schritt 3 – Verlaufsplan anpassen</h2>
+      <p class="einleitung">Phasen, Zeiten und Methoden prüfen und anpassen, bis der Plan zur Klasse passt.</p>
+      <div id="bereich-uebersicht"></div>
+    </section>
+
+    <section id="schritt-4" class="schritt" aria-labelledby="titel-4" hidden>
+      <h2 id="titel-4">Schritt 4 – Prompts für den KI-Chat</h2>
+      <p class="einleitung">Festlegen, was die KI erstellen soll, dann die zwei Prompts nacheinander kopieren und verwenden.</p>
+      <div id="bereich-prompts"></div>
+    </section>
+
+    <div class="schritt-navigation">
+      <button type="button" id="btn-zurueck" class="sekundaer">← Zurück</button>
+      <span id="weiter-hinweis" class="weiter-hinweis" aria-live="polite"></span>
+      <button type="button" id="btn-weiter" aria-describedby="weiter-hinweis">Weiter →</button>
+    </div>
+  </main>
+
+  <dialog id="dialog-profil" aria-labelledby="dialog-profil-titel"></dialog>
+  <dialog id="dialog-katalog" aria-labelledby="dialog-katalog-titel" class="breit"></dialog>
+  <dialog id="dialog-details" aria-labelledby="dialog-details-titel"></dialog>
+
+  <footer class="fuss">
+    <p>Methoden aus: Römer (2014) Methodenkochbuch; Bernet et al. (2023) Methodensammlung; Wiechmann/Wildhirt (2016) 12 Unterrichtsmethoden – in eigenen Worten zusammengefasst. Lernziele: Schullehrpläne der jeweiligen Schulen.</p>  </footer>
+
+  <!-- Reihenfolge wichtig: Basis, Daten, dann Logik und Oberfläche -->
+  <script src="js/basis.js"></script>
+  <script src="js/validierung.js"></script>
+  <script src="daten/verben.js"></script>
+  <script src="daten/methoden.js"></script>
+  <script src="lehrplaene/abzh-k3-2025.js"></script>
+  <script src="js/lehrplaene.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/empfehlung.js"></script>
+  <script src="js/prompts.js"></script>
+  <script src="js/sequenzen.js"></script>
+  <script src="js/vorschlag.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

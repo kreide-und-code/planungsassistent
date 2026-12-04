@@ -1,0 +1,13 @@
+# Urheberrechtlich geschützte Quellen nie veröffentlichen
+/quellen/
+quellen/
+
+# Lokale Werkzeug-Einstellungen (Testserver)
+.claude/
+
+# Abgabe des Leistungsnachweises (Namen, nicht Teil der App)
+abgabe/
+
+# KI-Vorschläge und Testdateien (können Auszüge aus Unterlagen enthalten)
+planungsassistent-vorschlaege/
+verlaufsplan-vorschlag.json

@@ -1,0 +1,88 @@
+TESTPROTOKOLL – AVIVA-Planungsassistent (Etappe 5)
+Datum: 26.11.2026
+Getestet von: Claude Code (automatisiert im eingebauten Browser; file:// mit Microsoft Edge ohne Fenster)
+
+Wichtig: Die Testfälle dienen nur zur Kontrolle. Nichts davon ist in der App als Standard
+oder Beispiel eingebaut. Die Testdaten wurden nach dem Test aus dem Browser gelöscht.
+
+
+TESTPROFIL
+- «Orthopädist:innen EFZ, 2. Lehrjahr», ca. 12 Lernende, Sprachniveau B1, Geräte: alle (BYOD),
+  Lektionsdauer 45 Min.
+- Über das Formular angelegt. Nach dem Neuladen noch vorhanden: OK
+
+
+TESTFALL 1 – Lernfeld Politik und Soziales, 1 Lernziel, 2 Lektionen
+- Lehrplan ABZH Kern 3, SLP6 «Staatsaufbau und Politik», Unterthema «Aufgaben und Aufbau des Staates»
+- Lernziel 3.6.1 «die wichtigsten Aufgabenbereiche des Staates beschreiben» (wörtlich, mit Nummer)
+- Dauer: 2 Lektionen = 90 Min.: OK
+- Zielebene «Verstehen», abgeleitet aus «beschreiben»: OK
+- Zeitbudget 5/10/20/40/15 = 90 Min.: OK
+- Vorschläge (jeweils 1. Vorschlag gewählt): Blitzlicht – Fragen notieren – Partnerpuzzle
+  (Informieren + Verarbeiten, 60 Min.) – SMS oder WhatsApp. Begründungen nennen Zielebene,
+  Sprachniveau und Zeit: plausibel
+- Verlaufsplan: Zeiten lückenlos 0–90', keine Warnungen: OK
+- Material-Prompt enthält: Beruf, Lehrjahr, Klassengrösse, B1, BYOD, Lehrplan, Thema mit Lernfeld,
+  Lernziel mit Nummer, Schlüsselbegriffe, konkretisiertes Lernziel, Ablauf-Tabelle mit Zeiten,
+  Ergebnis 1–4 (inkl. KI-Frage zur Lernkontrolle), Beutelsbacher Konsens, [PRÜFEN] mit
+  offiziellen Quellen, keine Personendaten: OK
+- Prüf-Prompt: 8 Kriterien, Tabelle, Platzhalter für das Ergebnis: OK
+- Als Sequenz gespeichert und später wieder geöffnet: Plan identisch: OK
+
+
+TESTFALL 2 – Lernfeld Selbstorganisation, 1 Lektion
+- SLP2 «Mit Geld umgehen», Unterthema «Geld verwalten», Lernziel 3.2.1 «ein persönliches Budget erstellen»
+- Dauer: 1 Lektion = 45 Min.: OK
+- Zielebene «Anwenden», abgeleitet aus «erstellen»: OK
+- Zeitbudget 5/5/10/20/5 = 45 Min.: OK
+- Gewählt: Blitzlicht – Ampelmethode – Partnerpuzzle (Informieren + Verarbeiten, 30 Min.) –
+  SMS oder WhatsApp. Verlaufsplan 0–45', keine Warnungen: OK
+- Beobachtung: Bei 45 Min. sind viele Methoden «nur in der Kurzform» möglich; die App sagt das
+  jetzt ausdrücklich. Wer bei «Informieren» eine Methode über zwei Phasen wählt, verdrängt die
+  speziell passenden Verarbeiten-Vorschläge (z. B. Didaktische Weiche).
+  Das ist gewollt (Lehrperson entscheidet), aber beim Planen zu beachten.
+
+
+TESTFALL 3 – Eigenes Thema
+- Titel «Eigenes Testthema», Lernziel «Die Lernenden können zwei Handyabos vergleichen und eine
+  begründete Wahl treffen.»
+- Zielebene «Beurteilen» aus «vergleichen»: OK
+- Konkretisiertes Lernziel ohne doppeltes «Die Lernenden können»: OK
+- Material-Prompt: «ACHTUNG: … stammen NICHT aus dem Schullehrplan»: OK
+- Prüf-Prompt: «eigene Formulierung, nicht aus dem Lehrplan»: OK
+- Mit BYOD werden auch gerätegestützte Methoden vorgeschlagen (Internet-Recherche, «KI wie ChatGPT»): plausibel
+
+
+WEITERE PRÜFPUNKTE
+- file://: index.html in Edge (ohne Fenster, leeres Browserprofil) geladen; Profilbereich und
+  Lehrplanauswahl werden von JavaScript aufgebaut; keine Fehlermeldung der App in der Konsole: OK
+- Konsole im eingebauten Browser während aller Tests: keine Fehler: OK
+- Profile nach Neuladen erhalten: OK
+- Export/Import Profile: exportieren → löschen → importieren ergibt identische Daten: OK
+- Zweiter Import derselben Profile: Rückfrage, danach überschrieben statt verdoppelt: OK
+- Export/Import Sequenzen: identisch: OK
+- Defekte JSON-Datei: Meldung «Die Datei ist kein gültiges JSON.»: OK
+- Lehrplan-Import gültig: erscheint als «(importiert)», Themen wählbar: OK
+- Lehrplan-Import ungültig (fehlende Themen, id des mitgelieferten Lehrplans): verständliche
+  Fehlermeldungen im Kasten: OK
+- Importierten Lehrplan entfernen: OK
+- Handyansicht (375 px): Karten untereinander, bedienbar: OK
+- node pruefen.js: 0 Fehler, 2 bekannte Hinweise (3.2.5 doppelt im SLP; Klebepunkte ohne Zielebene)
+
+
+BEIM TESTEN BEHOBEN
+- Methoden über mehrere Phasen (z. B. Gruppenrallye) wurden auch in späteren Phasen vorgeschlagen
+  und hätten dort frühere Phasen überschrieben → jetzt nur in ihrer ersten Phase.
+- Dieselbe Methode wurde in mehreren Phasen vorgeschlagen → −2 Punkte, wenn schon gewählt.
+- Standardbudget: Rundung gab «Verarbeiten» zu wenig Zeit → halbe Werte werden abgerundet.
+- Begründung «nutzt das ganze Zeitbudget» war missverständlich → «nur in der Kurzform (X statt bis Y Min.)».
+- Doppeltes «Die Lernenden können» im konkretisierten Lernziel → behoben.
+- Platzhalter im Profilformular nannte den Testberuf → neutral formuliert.
+
+
+VON EUCH NOCH VON HAND ZU PRÜFEN
+- index.html per Doppelklick in eurem Browser öffnen, Profil anlegen, neu laden (Speicherung unter file://).
+- «Kopieren» und «Als .txt herunterladen» einmal echt ausprobieren (Dateidialoge wurden simuliert).
+- Drucken (Schritt 3) in der Druckvorschau ansehen.
+- Bedienung nur mit der Tastatur (Tab, Enter, Leertaste, Esc im Katalog).
+- Die erzeugten Prompts einmal in einem KI-Chat ausprobieren und das Ergebnis mit dem Prüf-Prompt prüfen.

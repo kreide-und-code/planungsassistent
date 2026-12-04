@@ -1,0 +1,36 @@
+VERÖFFENTLICHUNG ÜBER GITHUB PAGES – Schritte (kostenlos)
+=========================================================
+
+Voraussetzung: ein GitHub-Konto (kostenlos) und Git oder GitHub Desktop.
+Die App braucht keinen Server und keinen API-Schlüssel; GitHub Pages liefert nur die Dateien aus.
+
+Was NICHT veröffentlicht wird (.gitignore):
+- quellen/  (Methodenbücher und SLP-PDF, Urheberrecht)
+- abgabe/   (Leistungsnachweis mit Namen)
+- .claude/  (lokale Werkzeug-Einstellungen)
+- planungsassistent-vorschlaege/, verlaufsplan-vorschlag.json (KI-Vorschläge)
+
+Schritte
+1. Auf github.com ein neues, öffentliches Repository anlegen, z. B. «planungsassistent»
+   (ohne README, ohne .gitignore – beides ist lokal schon da).
+2. Im Ordner der App in PowerShell:
+     git init
+     git add .
+     git status            <- prüfen: KEINE Datei aus quellen/ oder abgabe/ in der Liste!
+     git commit -m "Planungsassistent: erste Veröffentlichung"
+     git branch -M main
+     git remote add origin https://github.com/BENUTZERNAME/planungsassistent.git
+     git push -u origin main
+   (Alternative ohne Befehle: GitHub Desktop › «Add local repository» › Ordner wählen ›
+    Änderungen prüfen › Commit › «Publish repository», Häkchen «Keep this code private» ENTFERNEN.)
+3. Auf GitHub: Settings › Pages › «Build and deployment» › Source «Deploy from a branch»,
+   Branch «main», Ordner «/ (root)» › Save.
+4. Nach ca. 1–2 Minuten ist die App erreichbar unter
+     https://BENUTZERNAME.github.io/planungsassistent/
+   Diese Adresse auf der Titelseite des Leistungsnachweises eintragen.
+5. Test: Adresse in einem privaten Browserfenster öffnen, Profil anlegen, Weg A durchspielen.
+
+Hinweise
+- Daten bleiben auch online nur im Browser der jeweiligen Person (localStorage, getrennt pro Adresse).
+- Änderungen später: git add . › git commit › git push; Pages aktualisiert sich selbst.
+- Die Datei .nojekyll sorgt dafür, dass GitHub die Dateien unverändert ausliefert.

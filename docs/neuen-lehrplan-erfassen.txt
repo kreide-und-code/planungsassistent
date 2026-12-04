@@ -1,0 +1,39 @@
+NEUEN LEHRPLAN ERFASSEN – Kurzanleitung
+=======================================
+
+Ziel: Einen weiteren öffentlichen Schullehrplan (PDF) so aufbereiten, dass er im
+Planungsassistenten genutzt werden kann. Programmieren ist nicht nötig.
+
+Wichtig vorab
+- Nur öffentliche Lehrpläne verwenden (z. B. Schullehrplan auf der Website der Schule).
+- Lernziele müssen WÖRTLICH und mit Nummer übernommen werden. Nichts ergänzen.
+- Die App liest PDFs nicht selbst (keine externen Bibliotheken). Eine KI wandelt das PDF in
+  das Lehrplan-Format (JSON) um; die App prüft das Ergebnis.
+
+Schritte (in der App: Schritt 1 › Thema › «Weitere Lehrpläne importieren oder entfernen»)
+1. Unter «Aus PDF mit KI» das KI-Werkzeug wählen (dieselbe Einstellung wie in Weg B):
+   - Claude Code: PDF in einen Ordner legen, Claude Code dort öffnen.
+   - KI-Chat (z. B. ChatGPT, Gemini, Copilot): PDF im Chat hochladen.
+2. «Umwandlungsauftrag kopieren» und in Claude Code bzw. im Chat einfügen. Der Auftrag
+   enthält das Format und alle Regeln (wörtlich, Nummern, Tabellenzeilen, Themenseite gilt,
+   [PRÜFEN] bei Unsicherem, Hinweise im Feld «hinweise_umwandlung»).
+3. Ergebnis übernehmen:
+   - Claude Code speichert «lehrplan-<id>.json» im Ordner → «Datei laden (JSON)».
+   - KI-Chat: Codeblock kopieren (oder die ganze Antwort), ins Feld einfügen → «Importieren».
+   - Lange Lehrpläne: Der Chat antwortet in Teilen («weiter»). Jeden Teil einzeln importieren
+     und im Dialog «Themen ergänzen» wählen. «Ganz ersetzen» ersetzt den Lehrplan vollständig.
+4. Die App zeigt eine Zusammenfassung: Anzahl Themen, Lernziele und Lektionen, Stellen mit
+   [PRÜFEN] und die Hinweise der KI. Fehler (z. B. «Thema 3: keine Lernziele», doppelte
+   Nummern) werden aufgelistet; korrigieren lassen und erneut importieren.
+5. Stichprobe machen: Bei mindestens drei Themen die Lernziele Wort für Wort mit dem PDF
+   vergleichen. Besonders prüfen: Wurden Schlüsselbegriffe und Verknüpfungen der richtigen
+   Tabellenzeile (Unterthema) zugeordnet? Fehlen Lernziele? Stellen mit [PRÜFEN] im JSON
+   korrigieren und neu importieren («Ganz ersetzen»).
+6. Den Lehrplan im Klassenprofil auswählen. Er ist in diesem Browser gespeichert; für das
+   Tandem die JSON-Datei teilen.
+
+Ohne KI: Die JSON-Datei lässt sich auch von Hand nach lehrplaene/vorlage.json erstellen und
+mit «Datei laden (JSON)» importieren.
+
+Datenschutz: Beim KI-Chat geht das PDF an den Anbieter (z. B. OpenAI). Schullehrpläne sind
+öffentlich; trotzdem die Regeln der Schule zu KI-Werkzeugen beachten.

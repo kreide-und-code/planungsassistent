@@ -1,0 +1,188 @@
+FUNKTIONEN – AVIVA-Planungsassistent (kompakte Dokumentation)
+
+ZWECK
+Der Planungsassistent führt ABU-Lehrpersonen vom Lernziel im Schullehrplan zu einer
+AVIVA-Sequenz mit Methoden aus einem quellenbasierten Katalog und erzeugt zwei Prompts:
+einen Material-Prompt (KI erstellt Verlaufsplan und Material) und einen Prüf-Prompt
+(KI prüft das Ergebnis kritisch). Die App selbst nutzt keine KI. Ein Vorschlag aus dem eigenen
+Ordner entsteht optional über Claude Code und wird als Datei in die App geladen.
+
+TECHNIK
+- Nur HTML, CSS und JavaScript; kein Server, keine Anmeldung, keine externen Bibliotheken,
+  kein Tracking. Läuft per Doppelklick (file://) und auf GitHub Pages.
+- Daten liegen als JavaScript-Dateien vor und werden mit <script src> geladen
+  (fetch() funktioniert unter file:// nicht). Keine ES-Module.
+- Gespeichert wird nur im localStorage des Browsers (Schlüssel mit Präfix «pa.v1.»).
+  Austausch und Sicherung über JSON-Dateien (Export/Import).
+
+DATEIEN
+index.html                  Oberfläche mit vier Schritten
+css/style.css               Gestaltung, Fokus-Markierung, Handyansicht, Druckansicht
+js/basis.js                 Speicher, Hilfsfunktionen, Download, Kopieren, AVIVA-Phasen
+js/validierung.js           Prüfregeln für Lehrpläne und Methoden (auch für pruefen.js)
+js/lehrplaene.js            Lehrpläne: mitgelieferte und importierte
+js/profile.js               Klassenprofile
+js/empfehlung.js            Regelbasierte Methodenvorschläge
+js/prompts.js               Textbausteine für Material- und Prüf-Prompt
+js/sequenzen.js             Gespeicherte Planungen
+js/vorschlag.js             Planungsauftrag für Claude Code und Prüfung der zurückgeladenen Datei
+js/app.js                   Ablauf der vier Schritte
+lehrplaene/abzh-k3-2025.js  Schullehrplan ABZH Kern 3 (2025): 12 Themen, 91 Lernziele + Wahlteil
+lehrplaene/vorlage.json     Leere Vorlage für weitere Lehrpläne
+daten/methoden.js           Methodenkatalog: 93 Einträge (74 Bausteine, 10 Grossformen,
+                            6 Auflockerungen, 3 Hilfsmethoden)
+daten/verben.js             Verben → Zielebene (ohne Programmierkenntnisse erweiterbar)
+pruefen.js                  Node-Skript: prüft Struktur, IDs, Pflichtfelder, AVIVA-Werte, «ß»
+docs/                       Anleitung, Prüfliste, Testprotokoll, Lehrplan-Erfassung
+
+BEDIENUNG (PROGRESSIVE DISCLOSURE)
+- Stepper: Schritte werden freigeschaltet, sobald die Voraussetzungen erfüllt sind (Schritt 2: Profil
+  und Lernziel; Schritt 3/4: Vorschlag); erledigte Schritte mit ✓; Hinweis neben «Weiter», was fehlt.
+- Innerhalb der Schritte: Nebensächliches zugeklappt (optionale Angaben, Weg B/C, Rahmen der Planung,
+  Sequenzen, Material- und Literatureinstellungen mit Zusammenfassung, Prüf-Prompt). Kurze Hinweise
+  hinter einem Info-Symbol (Hover, Tastaturfokus, Esc schliesst).
+- Rechts im Stepper der Knopf «Neue Planung» (nur sichtbar, wenn schon etwas geplant ist; leert nach
+  Rückfrage nur die aktuelle Planung, wie «Neue Planung beginnen» in Schritt 3).
+- Stepper bleibt beim Scrollen oben (mit Anzeige «Automatisch gespeichert · Uhrzeit»), die Leiste
+  Zurück/Weiter unten. Jeder Schritt beginnt mit einem Einleitungssatz. Texte neutral formuliert
+  (keine Anrede), Zeilenlänge bei Fliesstext höchstens etwa 75 Zeichen.
+- Eigene Rückfrage-Dialoge statt Browser-Dialogen (bei Löschen liegt der Fokus auf «Abbrechen»);
+  Menüs «⋯» mit Tastatur bedienbar (Pfeiltasten, Esc), öffnen sich bei wenig Platz nach oben.
+
+FUNKTIONEN NACH SCHRITTEN
+1 Klasse und Lernziele
+  - Klassenprofile anlegen, bearbeiten, duplizieren, löschen, exportieren, importieren; kompakt in
+    einer Zeile (Auswahl, «Bearbeiten», Menü «⋯»). Profil und Dauer stehen ab 900 px nebeneinander.
+    Beim Import vorhandener Profile eine Rückfrage für alle: «Ersetzen» oder «Als Kopie hinzufügen». Datenschutz-Hinweis im Formular;
+    Warnung bei Verdacht auf Personendaten. Infrastruktur: Geräte, Beamer, Visualizer, Flipchart, Bewegung.
+  - Der Lehrplan gehört zum Klassenprofil. Import weiterer Lehrpläne als JSON mit Prüfung und
+    verständlichen Fehlermeldungen.
+  - Lehrplan aus PDF (js/lehrplaene.js: umwandlungsauftrag, importText): Die App liest kein PDF;
+    sie erzeugt einen Umwandlungsauftrag (Format wie lehrplaene/vorlage.json, Regeln: wörtlich mit
+    Nummer, Tabellen zeilenweise, Themenseite gilt, [PRÜFEN] und «hinweise_umwandlung», beim Chat
+    Ausgabe in Teilen). KI-Werkzeug wie in Weg B (Einstellung «pa.v1.kiWerkzeug», bleibt auch bei
+    «Neue Planung»). Ergebnis als Datei oder eingefügter Text (Codeblock wird erkannt). Gleiche id
+    wie ein importierter Lehrplan: «Themen ergänzen» (neue Themen anhängen, gleiche ids ersetzen,
+    zusammengeführt neu geprüft) oder «Ganz ersetzen». Danach Zusammenfassung (Themen, Lernziele,
+    Lektionen, [PRÜFEN]-Stellen, Hinweise der KI) mit Aufforderung zur Stichprobe.
+  - Block «Thema»: Thema, Unterthema, Leitidee; Schlüsselbegriffe aus dem Lehrplan: nach der Themenwahl
+    alle Begriffe der Unterthemen (ohne Wahlteil), nach der Wahl eines Unterthemas nur dessen Begriffe
+    (plus Unterthemen der Lernziele). Frei editierbar; ein Themenwechsel übernimmt sie neu. Für Wahlteile
+    nennt der Lehrplan keine Begriffe (Hinweis im Feld). Gehen in die Prompts.
+  - Block «Lernziele»: Lernziele wörtlich mit Nummer ankreuzen (auch Wahlteil, auch aus mehreren
+    Unterthemen); ein angekreuztes Lernziel ist direkt in der Liste bearbeitbar (Formulierung,
+    Zielebene, «Original wiederherstellen»), also nicht doppelt angezeigt. Lernziele aus anderen
+    Unterthemen und eigene stehen unter «Weitere Lernziele dieser Sequenz». Beim Wechsel des Themas
+    fragt die App, ob gewählte Lernziele aus anderen Themen entfernt oder behalten werden sollen
+    (eigene Lernziele bleiben; «Abbrechen» behält das bisherige Thema). Herkunft angezeigt
+    («Lehrplan 3.6.1 · Unterthema», «eigenes Lernziel»). Oder «Eigenes Thema» mit optionalem Verweis.
+  - Zielebene (Wissen, Verstehen, Anwenden, Beurteilen) je Lernziel aus dem Verb, überschreibbar.
+2 Vorschlag für die Verlaufsplanung (drei Wege)
+  - A Sofort-Vorschlag, drei Aufbauten (auch für C):
+    · «AVIVA je Lektion» (5/10/25/40/20 %, auf 5 Min. gerundet, Auswerten ab 40 Min. mindestens 10 Min.)
+    · «Ein AVIVA-Durchgang» (gleiche Anteile über die ganze Sequenz, an Lektionsgrenzen geteilt)
+    · «Lernschlaufen»: Ankommen 5 Min. und Vorwissen (10 %, 5–15 Min.) zu Beginn, Ankommen 5 Min. auch
+      nach einer Pause; dann pro Lektion je rund 40 Min. freie Zeit eine Schlaufe Informieren (35 %) –
+      Verarbeiten (Rest) – Zwischenauswertung (5 Min.); am Schluss Auswerten (10 %, mind. 10 Min.).
+      Keine Schlaufe überschreitet eine Lektionsgrenze. Beispiel 3 × 45 Min.:
+      A5 V15 I10 V10 A5 | I15 V25 A5 | I10 V20 A15.
+    Pro Zeile wird die bestbewertete Katalogmethode gewählt.
+  - B Mit KI generieren: Auswahl «KI-Werkzeug» (gespeichert als «pa.v1.kiWerkzeug»: "code" | "chat",
+    Standard Claude Code; gilt auch für den Lehrplan-Import aus PDF). Je nach Wahl ändern sich Anleitung, Datenschutzhinweis,
+    Unterlagen- und Ausgabe-Teil des Auftrags; der übrige Auftrag ist gleich.
+    · KI-Chat (ChatGPT, Gemini, Copilot …): Unterlagen im Chat hochladen (ohne Upload: Fachwissen, keine
+      erfundenen Quellen); Ausgabe als JSON in einem Codeblock, wenn möglich zusätzlich als Datei.
+      Feld «Vorschlag aus dem Chat (JSON)» mit «Übernehmen»: liest auch die ganze Antwort (Codeblock
+      oder Text rund um das JSON wird entfernt); daneben «Datei laden».
+    · Claude Code: Die App kennt und speichert keine Ordnerpfade. Claude Code wird im Ordner
+    der Unterlagen geöffnet (weitere Ordner lassen sich der Sitzung hinzufügen). Einfügen als Text
+    steht zugeklappt als Alternative bereit. Herkunft im Plan: «mit Claude Code» bzw. «mit KI-Chat».
+    Die App erzeugt einen Planungsauftrag (Klasse, Lernziele mit Zielebene, Zeitrahmen
+    mit Lektionsgrenzen, Methodenkatalog, Regeln zu Quellen und Urheberrecht, festes JSON-Format).
+    Passende Methode vor strenger AVIVA-Reihenfolge: Schlaufen, wiederholte Phasen und Methoden über
+    mehrere Phasen sind erlaubt; Ergebnisse sichern, Abweichungen kurz begründen.
+    Claude Code liest die Unterlagen im Arbeitsordner und speichert den Vorschlag im Unterordner
+    «planungsassistent-vorschlaege» als «vorschlag-<thema>-<datum>-HHMM.json» (Thema: Lehrplan-Nummer und
+    Unterthema bzw. eigener Titel, ohne Umlaute, höchstens 40 Zeichen an einer Wortgrenze; Datum vom
+    Erstellen des Auftrags; die Uhrzeit HHMM setzt Claude Code ein, damit der Auftragstext stabil bleibt
+    und nichts überschrieben wird). Dateien in diesem Unterordner gelten laut Auftrag nicht als
+    Unterlagen. Die App lädt und
+    prüft die Datei (gültige Phasen, Minuten, unbekannte Methoden, Lektionsgrenzen, Summe) und
+    übernimmt Begründung und Literaturquelle pro Zeile. Die App selbst liest keine Bücher.
+  - C Nur Zeiteinteilung ohne Methoden.
+3 Verlaufsplan anpassen
+  - Tabelle mit Lektions-Zwischenzeilen (auch wenn eine Lektion mitten in einer Zeile beginnt). Die
+    Lektionen sind ein Akkordeon: Lektion 1 ist offen, das Öffnen einer anderen schliesst die vorherige;
+    beim Drucken erscheinen alle Lektionen.
+  - Zeitstrahl über der Tabelle: pro Lektion ein Balken, Segmente nach Phasenfarbe und Minuten,
+    nicht verplante Zeit schraffiert; Klick öffnet die Lektion und setzt den Fokus in die Zeile.
+    Phasenfarben auch als linker Rand der Phasenzelle. Methoden über mehrere Phasen erscheinen als ein
+    Abschnitt in allen ihren Phasenfarben (Anteile nach Minuten); umfasst eine Methode das Auswerten,
+    steht «Die Auswertung ist Teil dieser Methode.» bei der Methode. Die AVIVA-Reihenfolge wird nicht
+    erzwungen (keine Warnung bei Schlaufen oder wiederholten Phasen).
+  - Pro Zeile: Minuten, Phase, Sozialform, Ablauf, Hinweis für die KI; Reihenfolge per Ziehen am Griff ⠿;
+    Menü «⋯» (vorderste Spalte) mit Nach oben, Nach unten, Teilen (teilt die Zeit), Zeile löschen
+    (Meldung mit «Rückgängig», 9 Sekunden). «+ Phase einfügen» am Ende jeder Lektion (Phase und
+    Minuten wählbar). Hinweise aus einem geladenen KI-Vorschlag bleiben sichtbar, bis sie ausgeblendet werden. «Details» öffnet eine schliessbare Box: Wie berechnet, Eckpunkte (Gruppengrösse, Raum,
+    Geräte, Sprachanforderung, mehrere Phasen), Beschreibung, Eignet sich für, Stolpersteine, Quelle,
+    Hinweis zur Quellenprüfung.
+  - Optional Datum, Beginn und Pausen (Schritt 1): Uhrzeiten pro Zeile und Pausenzeilen zwischen den Lektionen.
+  - «Methode ändern»: passende Vorschläge mit Passungsstufe, Begründung und Punkterechnung, darunter
+    der ganze Katalog mit Suche und Filtern (Phase, Sozialform, Art); auch «keine Methode».
+  - Methoden über mehrere Phasen übernehmen die folgenden freien Zeilen samt Zeit.
+  - Hinweis, jede Methode vor dem Einsatz mit der Quelle (Buch, Seite) zu prüfen; geschätzte Angaben
+    werden genannt. Summenkontrolle; Sequenzen speichern, öffnen, exportieren, importieren.
+  - «In Word exportieren» (js/export.js): .doc im Querformat ohne Bibliothek (HTML, das Word öffnet), mit
+    Titel, Kopftabelle (Leitfrage, Lernziele GES/konkretisiert/SuK, Lernprodukte, Schlüsselbegriffe),
+    Verlaufsplanung (Zeit | AVIVA | Inhalt/Ablauf | Sozialform & Methode | Medien & Material |
+    Zwischen-/Lernprodukt) mit Lektionen und Pausen sowie Quellen der Methoden; Lücken als [ergänzen].
+    Die AVIVA-Zelle trägt die Phasenfarbe (helle Fläche, farbiger linker Rand) wie in der App.
+4 Prompts
+  - Allgemeine Hinweise an die KI (für die ganze Sequenz), fliessen in den Material-Prompt.
+  - Auswahl der Materialien. Standard: «Unterrichtsplanung (Dokument nach Vorlage)» – Titel, Kopftabelle
+    (Leitfrage, Lernziele GES/konkretisiert/SuK, Lernprodukte, Schlüsselbegriffe), Verlaufsplanung mit
+    Uhrzeiten, Lektionstiteln und Pausen, Anhang mit allen Materialien, Lösungen und Artikeln; mit
+    Dateizugriff zusätzlich als .docx. Weitere: Verlaufsplan, Arbeitsaufträge, Methodenmaterial, Infotext,
+    Folien, Tafelbild/Flipchart/Visualizer, Differenzierung, Lösungen, Lernkontrolle, Hausaufgabe.
+  - Karte «Unterlagen»: Häkchen, ob die KI Unterlagen einbeziehen soll; ohne Pfadangabe. Text und
+    Prompt-Abschnitt folgen dem KI-Werkzeug aus Weg B: Claude Code → Arbeitsordner (und weitere Ordner
+    der Sitzung), KI-Chat → hochgeladene Dateien.
+  - Feste Regeln in jedem Prompt: aktuelle Beispiele aus SRF, Tages-Anzeiger oder NZZ mit Datum und Link
+    (nichts erfinden, sonst [ARTIKEL SUCHEN]) und Lebensbezug zum Beruf in jeder Lektion; der Prüf-Prompt
+    prüft beides (Kriterien 9 und 10).
+  - Material-Prompt: Rolle, Klasse, Lehrplanbezug (wörtlich) und Lernziele der Sequenz mit Herkunft
+    und Zielebene, Schwerpunkt, Ablauf-Tabelle mit Lektion, Begründung, Quelle und Hinweisen, gewählte Materialien,
+    Regeln (ss statt ß, Beutelsbacher Konsens, [PRÜFEN] mit offiziellen Quellen, keine Personendaten).
+  - Prüf-Prompt: Tabelle «Kriterium – Befund – Verbesserungsvorschlag» mit 10 Kriterien.
+  - Zwei nummerierte Karten (1 Material-Prompt, 2 Prüf-Prompt): Kopieren als Hauptknopf, .txt-Download,
+    Prompttext aufklappbar («Prompt anzeigen»).
+  - Kopier-Knöpfe (Planungsauftrag in Weg B und beide Prompts) bleiben nach dem Kopieren grün
+    («✓ Kopiert – erneut kopieren», daneben «kopiert um HH.MM»), auch nach dem Neuladen. Ändert sich der
+    Text (z. B. Lernziele, Unterlagen, Hinweise an die KI), springen sie zurück. In Weg B wird danach
+    «Vorschlag laden (JSON)» zum Hauptknopf. Gespeichert als Prüfwert des Textes in «pa.v1.aktuell» (kopiert).
+
+EMPFEHLUNGSREGELN (deterministisch, ohne Zufall)
+Ausschluss: falsche Phase; keine Unterrichtsmethode (Hilfsmethode, Auflockerung); Mindestdauer
+grösser als die verfügbare Zeit; Geräte nötig, Profil «keine»; Bewegung nötig, kein Platz;
+Grossform länger als die Sequenz; Methode über mehrere Phasen ausserhalb ihrer ersten Phase.
+Punkte: Zielebene eines Lernziels passt +3 (Nachbarebene +1, nicht bei «Ankommen»); Sprachanforderung
+passt +2, eine Stufe zu hoch −2, zwei Stufen −4; Höchstdauer passt in den Baustein +1; neue
+Sozialform +1; schon an anderer Stelle gewählt −2; Geräte optional und vorhanden +0,5;
+Geräte nötig, aber nur einige vorhanden −1. Gleichstand: alphabetisch.
+Passung: ab 6 Punkten «sehr gut», ab 3,5 «gut», sonst «bedingt» (ohne Zielebenen-Regel: 3 bzw. 0,5).
+
+DATENQUALITÄT, URHEBERRECHT, DATENSCHUTZ
+- Lernziele aus dem öffentlichen Schullehrplan wörtlich mit Nummer.
+- Methoden in eigenen Worten mit Quelle und Seite (Römer 2014; Bernet et al. 2023;
+  Wiechmann/Wildhirt 2016). Geschätzte Angaben sind markiert.
+  Der Katalog wird nicht als Ganzes geprüft: Die App weist bei jeder Methode darauf hin, sie vor
+  dem Einsatz mit der Quelle zu prüfen. Offene Punkte zu den Daten: docs/pruefliste.txt.
+- Der Ordner /quellen (Bücher) ist in .gitignore und wird nie veröffentlicht.
+- Keine Personendaten von Lernenden; nichts verlässt den Browser.
+
+GRENZEN
+- Daten gehen verloren, wenn Browserdaten gelöscht werden (darum exportieren).
+- Die Vorschläge sind regelbasiert und ersetzen das didaktische Urteil nicht.
+- Die Qualität des Materials hängt vom gewählten KI-Chat ab; Fakten immer prüfen.
+- Der Lehrplan-Teil «Sprache und Kommunikation» (SuK, S. 19–22) ist noch nicht erfasst
+  (Feld «suk» leer, siehe docs/pruefliste.txt). Die Verknüpfungen GES–SuK pro Unterthema sind erfasst.
