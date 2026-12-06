@@ -32,6 +32,9 @@
   --karte-pad-x: 1.5rem;
   --abstand-feld: .375rem;     /* Label → Feld (ca. 6px) */
   --abstand-gruppe: 1.5rem;    /* zwischen Feldgruppen (ca. 24px) */
+  /* Einheitliche Steuerelemente im Inhalt: Eingabefelder, Auswahlen und Knöpfe gleich hoch (40px) */
+  --control-hoehe: 2.5rem;
+  --control-pad-x: .75rem;     /* = Abstand Text ↔ Ober-/Unterkante bei 1rem Schrift (ca. 12px) */
   font-size: 100%;
 }
 
@@ -52,7 +55,8 @@ body {
 .skiplink:focus { left: .5rem; top: .5rem; }
 
 /* Kopf (Banner) in Aubergine mit Stepper
-   Zustände: erledigt = Salbei gefüllt mit ✓ · aktuell = weiss · offen = weisser Rand · gesperrt = gestrichelt */
+   Zustände: aktuell = weiss gefüllt · offen = weisser Rand · abgeschlossen = weisser Rand mit grünem ✓-Kreis · gesperrt = gestrichelt.
+   Alle Zustände mit gleicher Höhe, gleichem Innenabstand und gleicher Randbreite (1.5px), damit nichts springt. */
 .kopf { background: var(--akzent); color: #fff; }
 .kopf-innen { max-width: var(--breite); margin: 0 auto; padding: 1.1rem 1.5rem 0; display: flex; align-items: flex-start; gap: .9rem; }
 /* Logo: weisse Kachel auf Aubergine, so hoch wie Titel und Datenschutzzeile zusammen */
@@ -67,15 +71,13 @@ body {
 .stepper button {
   display: inline-flex; align-items: center; gap: .45rem;
   background: transparent; color: #fff; border: 1.5px solid rgba(255, 255, 255, .75);
-  border-radius: 999px; padding: .38rem .95rem .38rem .45rem; font: inherit; font-size: .95rem; cursor: pointer;
+  border-radius: 999px; padding: .38rem .95rem .38rem .45rem; font: inherit; font-size: .95rem; cursor: pointer; min-height: 0;
 }
-.stepper button:hover { background: rgba(255, 255, 255, .12); }
+.stepper button:not([aria-current="step"]):hover { background: rgba(255, 255, 255, .12); }
 .stepper .nr { display: inline-flex; align-items: center; justify-content: center; width: 1.55rem; height: 1.55rem; border-radius: 50%;
   background: rgba(255, 255, 255, .18); font-weight: 700; font-size: .85rem; }
-/* erledigt: Salbei gefüllt, Nummer wird zu ✓ */
-.stepper button.erledigt { background: var(--salbei); border-color: var(--salbei); color: #14301e; }
-.stepper button.erledigt:hover { background: #8fbb9d; }
-.stepper button.erledigt .nr { background: #fff; color: var(--salbei-text); font-size: 0; }
+/* abgeschlossen: wie «offen», nur die Nummer wird zum grünen Kreis mit weissem ✓ */
+.stepper button.erledigt .nr { background: var(--salbei); color: #fff; font-size: 0; }
 .stepper button.erledigt .nr::before { content: "✓"; font-size: .9rem; }
 /* aktuell: weiss, fett */
 .stepper button[aria-current="step"] { background: #fff; border-color: #fff; color: var(--akzent); font-weight: 650; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
@@ -105,9 +107,18 @@ label { display: block; font-weight: 600; margin: .7rem 0 .25rem; }
 label.inline, .checkliste label { display: flex; gap: .5rem; align-items: flex-start; font-weight: normal; margin: .3rem 0; }
 .checkliste label input { margin-top: .3rem; }
 input[type=text], input[type=number], input[type=search], input[type=date], input[type=time], select, textarea {
-  font: inherit; width: 100%; max-width: 40rem; padding: .5rem .65rem;
-  border: 1px solid var(--rand-feld); border-radius: 8px; background: #fff; color: var(--text);
+  font: inherit; width: 100%; max-width: 40rem; padding: 0 var(--control-pad-x);
+  border: 1px solid var(--rand-feld); border-radius: 8px; background-color: #fff; color: var(--text);
 }
+input[type=text], input[type=number], input[type=search], input[type=date], input[type=time], select { height: var(--control-hoehe); }
+/* Auswahl: eigener Pfeil, so weit vom rechten Rand wie der Text von Ober- und Unterkante */
+select {
+  -webkit-appearance: none; appearance: none; padding-right: calc(2 * var(--control-pad-x) + .75rem);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235f5970' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right var(--control-pad-x) center; background-size: .75rem auto;
+}
+select::-ms-expand { display: none; }
+textarea { padding: .5rem var(--control-pad-x); }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-color: var(--akzent); box-shadow: 0 0 0 3px rgba(75, 63, 114, .25); }
 input[type=checkbox], input[type=radio] { accent-color: var(--akzent); }
 input[type=number] { max-width: 10ch; }
@@ -117,9 +128,16 @@ textarea { min-height: 4.5rem; resize: vertical; }
 .zeile > div { min-width: 10rem; }
 .zeile > div > label:first-child { white-space: nowrap; }
 .zeile > .check { align-self: flex-end; padding-bottom: .45rem; }
+/* Eng: Felder so breit wie ihr Inhalt, nur der normale Feldabstand dazwischen (z. B. Dauer | Einheit) */
+.zeile.eng > div { min-width: 0; }
+.zeile.eng select { width: auto; }
+/* Optionale Angaben hinter einer Checkbox; Abstand zur Feldzeile darüber = normaler Feldabstand */
+.zusatz { margin-top: var(--abstand-gruppe); }
+.zusatz > label.inline { align-items: center; margin: 0; }
+.zusatz-felder[hidden] { display: none; }
+.optional { color: var(--text-leise); font-weight: normal; }
 .zeile > .check label { margin: 0; }
-input[type=search] { min-width: 14rem; -webkit-appearance: none; appearance: none; height: auto; line-height: inherit; }
-.zeile select, .zeile input[type=search], .zeile input[type=text], .zeile input[type=number] { height: 2.5rem; }
+input[type=search] { min-width: 14rem; -webkit-appearance: none; appearance: none; line-height: inherit; }
 .hilfe { color: var(--text-leise); font-size: .9rem; margin: .2rem 0; }
 /* Fieldset ohne Rahmen; die Legend sieht aus wie ein Feld-Label */
 fieldset { border: none; padding: 0; margin: var(--abstand-gruppe) 0 0; min-width: 0; }
@@ -157,14 +175,15 @@ legend + label.inline { margin-top: 0; }
 
 /* Knöpfe */
 button, .knopf {
-  font: inherit; cursor: pointer; border-radius: 8px; padding: .5rem 1rem;
+  font: inherit; cursor: pointer; border-radius: 8px; padding: 0 1rem; min-height: var(--control-hoehe);
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem; vertical-align: middle;
   border: 1px solid var(--akzent); background: var(--akzent); color: #fff; font-weight: 500;
   transition: background-color .12s ease, box-shadow .12s ease;
 }
 button:hover { background: var(--akzent-dunkel); }
 button.sekundaer { background: #fff; color: var(--akzent); border-color: var(--rand-feld); }
 button.sekundaer:hover { background: var(--akzent-hell); border-color: var(--akzent); }
-button.klein { padding: .25rem .7rem; font-size: .9rem; }
+button.klein { padding: 0 .7rem; font-size: .9rem; }   /* kleinere Schrift, gleiche Höhe */
 button.gefahr { background: #fff; color: var(--fehler); border-color: #e5b9ba; }
 button.gefahr:hover { background: var(--fehler-hell); border-color: var(--fehler); }
 button:disabled { opacity: .45; cursor: not-allowed; }
@@ -219,7 +238,7 @@ details ol { margin: .3rem 0; padding-left: 1.3rem; }
 
 /* Info-Symbol mit Hinweis (Hover und Tastaturfokus) */
 .info-tipp { position: relative; display: inline-block; vertical-align: middle; }
-.info-knopf { width: 1.35rem; height: 1.35rem; padding: 0; border-radius: 50%; border: 1.5px solid var(--akzent); background: #fff; color: var(--akzent);
+.info-knopf { width: 1.35rem; height: 1.35rem; min-height: 0; padding: 0; border-radius: 50%; border: 1.5px solid var(--akzent); background: #fff; color: var(--akzent);
   font: italic 700 .8rem/1 Georgia, serif; display: inline-flex; align-items: center; justify-content: center; cursor: help; }
 .info-knopf:hover { background: var(--akzent-hell); }
 .info-text { display: none; position: fixed; z-index: 15; max-width: 22rem; padding: .6rem .8rem; border-radius: 8px; background: var(--text); color: #fff;
@@ -272,7 +291,7 @@ details.rahmen > summary { font-weight: 600; color: var(--akzent); margin-bottom
 .plan td.werkzeug button { margin: 0 .1rem .2rem 0; }
 .plan td:nth-child(3) select { min-width: 9rem; }
 .plan td.reihenfolge { white-space: nowrap; text-align: center; padding: .4rem; background: var(--flaeche-zart); }
-.plan td.reihenfolge button { display: block; margin: .25rem auto 0; padding: .1rem .5rem; }
+.plan td.reihenfolge button { display: flex; margin: .25rem auto 0; padding: 0 .5rem; }
 .ziehgriff { display: block; cursor: grab; font-size: 1.2rem; line-height: 1; color: var(--text-leise); user-select: none; }
 .plan tr.zieht { opacity: .45; }
 .plan tr.ziel td { border-top: 3px solid var(--salbei); }
@@ -282,13 +301,13 @@ details.rahmen > summary { font-weight: 600; color: var(--akzent); margin-bottom
 .angabe-liste { margin: .1rem 0 .4rem; }
 .plan tr.pause td { background: var(--flaeche-zart); color: var(--text-leise); font-style: italic; }
 @media screen { .plan tr.zu { display: none; } }
-.lektion-knopf { background: none; border: none; padding: .1rem 0; color: var(--akzent); font-weight: 700; font-size: 1rem; text-align: left; width: 100%; cursor: pointer; }
+.lektion-knopf { display: block; min-height: 0; background: none; border: none; padding: .1rem 0; color: var(--akzent); font-weight: 700; font-size: 1rem; text-align: left; width: 100%; cursor: pointer; }
 .lektion-knopf:hover { background: none; color: var(--akzent-dunkel); }
 .lektion-knopf .hilfe { font-weight: normal; }
 .plan tr.einfuegen td { padding: .2rem .7rem; background: #fff; border-top: 1px dashed var(--rand); border-bottom: 1px dashed var(--rand); }
 .einfuegen-leiste { display: flex; align-items: center; gap: .4rem; }
-.einfuegen-leiste select { width: auto; padding: .2rem .35rem; font-size: .9rem; }
-.einfuegen-leiste input { width: 4.5rem; padding: .2rem .35rem; font-size: .9rem; }
+.einfuegen-leiste select { width: auto; font-size: .9rem; }
+.einfuegen-leiste input { width: 4.5rem; font-size: .9rem; }
 input[type=date], input[type=time] { max-width: 11rem; }
 
 /* Vorlage für den Ablauf */
@@ -348,7 +367,7 @@ dialog::backdrop { background: rgba(33, 29, 43, .45); }
 .lehrplan-pdf { border: 1px solid var(--rand); border-radius: 10px; padding: .75rem 1rem 1rem; margin: .75rem 0; }
 .lehrplan-pdf h4 { margin: 0 0 .5rem; }
 .prompt-text-box[open] > summary { margin-bottom: .5rem; }
-button.gross { padding: .7rem 1.4rem; font-size: 1.05rem; }
+button.gross { padding: 0 1.4rem; font-size: 1.05rem; }   /* grössere Schrift, gleiche Höhe */
 button.kopiert, button.kopiert:hover { background: var(--ok); border-color: var(--ok); color: #fff; }
 button.kopiert:hover { background: #255a3a; }
 .kopiert-zeit { margin: 0; }
@@ -363,7 +382,8 @@ button.kopiert:hover { background: #255a3a; }
 .stepper { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
 .speicherstatus { font-size: .82rem; color: #ddd7ec; white-space: nowrap; }
 .kopf-aktionen { display: flex; flex-direction: column; align-items: flex-end; gap: .25rem; margin-left: auto; }
-button.kopf-knopf { background: transparent; color: #fff; border: 1.5px solid rgba(255, 255, 255, .6); border-radius: 999px; padding: .2rem .8rem; font-size: .85rem; }
+button.kopf-knopf { min-height: 0; gap: .375rem; background: transparent; color: #fff; border: 1.5px solid rgba(255, 255, 255, .6); border-radius: 999px; padding: .2rem .8rem; font-size: .85rem; }
+.kopf-knopf .icon { flex: none; width: 1em; height: 1em; }
 button.kopf-knopf:hover { background: rgba(255, 255, 255, .15); border-color: #fff; }
 button.kopf-knopf[hidden] { display: none; }
 /* Einleitung pro Schritt und Lesbarkeit langer Texte */
@@ -379,6 +399,10 @@ button.kopf-knopf[hidden] { display: none; }
 @media (min-width: 900px) { .zwei-spalten { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .profil-zeile { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .profil-zeile select { flex: 1 1 12rem; width: auto; }
+.profil-zeile > .menue { display: inline-flex; }
+/* Profilmerkmale als Chips: rein informativ, gleicher Abstand waagrecht und senkrecht */
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: var(--abstand-gruppe) 0 0; }
+.chip { font-size: .9rem; line-height: 1.4; color: var(--text-leise); background: var(--akzent-hell); border: 1px solid var(--rand); border-radius: 999px; padding: .15rem .65rem; }
 .karte > .label-mit-info:first-child { margin-top: 0; }
 .karte > .label-mit-info:first-child h3 { margin: 0; }
 
@@ -391,7 +415,7 @@ button.kopf-knopf[hidden] { display: none; }
 .lz-editor textarea { min-height: 2.6rem; background: #fff; }
 .lz-editor-fuss { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin-top: .4rem; }
 .lz-editor-fuss label { margin: 0; font-size: .88rem; }
-.lz-editor-fuss select { width: auto; padding: .25rem .4rem; font-size: .9rem; }
+.lz-editor-fuss select { width: auto; font-size: .9rem; }
 
 /* Eigene Rückfragen */
 dialog.frage { max-width: min(30rem, 92vw); }
@@ -402,11 +426,14 @@ button.gefahr-voll:hover { background: #821114; }
 
 /* Menü hinter «⋯» */
 .menue { display: inline-block; }
-.menue-knopf { font-size: 1.1rem; line-height: 1; padding: .2rem .55rem; letter-spacing: .05em; }
-.plan td.reihenfolge .menue-knopf { display: block; margin: .3rem auto 0; }
+/* «⋯» als Ghost-Knopf: quadratisch, so hoch wie die Steuerelemente, ohne Rand und Fläche */
+button.menue-knopf { width: var(--control-hoehe); padding: 0; font-size: 1.1rem; line-height: 1; letter-spacing: .05em;
+  background: transparent; border-color: transparent; color: var(--akzent); }
+button.menue-knopf:hover, button.menue-knopf[aria-expanded="true"] { background: var(--akzent-hell); border-color: transparent; }
+.plan td.reihenfolge .menue-knopf { display: flex; margin: .3rem auto 0; }
 .menue-liste { position: fixed; z-index: 30; min-width: 13rem; background: #fff; border: 1px solid var(--rand); border-radius: var(--radius); box-shadow: var(--schatten-hoch); padding: .3rem; text-align: left; }
 .menue-liste[hidden] { display: none; }
-.menue-eintrag { display: block; width: 100%; text-align: left; background: none; border: none; color: var(--text); padding: .45rem .7rem; border-radius: 6px; font-weight: normal; white-space: nowrap; }
+.menue-eintrag { display: block; min-height: 0; width: 100%; text-align: left; background: none; border: none; color: var(--text); padding: .45rem .7rem; border-radius: 6px; font-weight: normal; white-space: nowrap; }
 .menue-eintrag:hover, .menue-eintrag:focus-visible { background: var(--akzent-hell); color: var(--akzent); }
 .menue-eintrag.gefahr-text { color: var(--fehler); border-top: 1px solid var(--rand); border-radius: 0 0 6px 6px; margin-top: .2rem; }
 .menue-eintrag.gefahr-text:hover { background: var(--fehler-hell); color: var(--fehler); }
@@ -417,7 +444,7 @@ button.gefahr-voll:hover { background: #821114; }
 /* Schritt 2: Wege als Auswahlkacheln */
 .rahmen-zeile { color: var(--text-leise); }
 .wege { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .9rem; margin: 0 0 1rem; }
-.weg-kachel { display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; text-align: left; background: #fff; color: var(--text); border: 1.5px solid var(--rand); border-radius: var(--radius-gross);
+.weg-kachel { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; min-height: 0; gap: .3rem; text-align: left; background: #fff; color: var(--text); border: 1.5px solid var(--rand); border-radius: var(--radius-gross);
   padding: 1rem 1.1rem; box-shadow: var(--schatten); font-weight: normal; }
 .weg-kachel:hover { background: var(--flaeche-zart); border-color: var(--akzent); }
 .weg-kachel[aria-pressed="true"] { border: 2px solid var(--akzent); background: var(--akzent-hell); }
@@ -448,7 +475,7 @@ button.gefahr-voll:hover { background: #821114; }
 .zeitstrahl-zeile { display: flex; align-items: center; gap: .75rem; margin: .3rem 0; }
 .zeitstrahl-lektion { flex: 0 0 5.5rem; font-size: .88rem; font-weight: 600; color: var(--text-leise); }
 .zeitstrahl-balken { flex: 1; display: flex; gap: 2px; min-height: 2.1rem; border-radius: 8px; overflow: hidden; background: var(--flaeche-zart); }
-.zeitstrahl-teil { display: flex; align-items: center; justify-content: center; gap: .3rem; min-width: 0; overflow: hidden; padding: 0 .3rem; border: none; border-radius: 0;
+.zeitstrahl-teil { display: flex; align-items: center; justify-content: center; gap: .3rem; min-width: 0; min-height: 0; overflow: hidden; padding: 0 .3rem; border: none; border-radius: 0;
   background: var(--ph-hell); color: var(--text); border-bottom: 4px solid var(--ph); font-size: .8rem; font-weight: 600; white-space: nowrap; }
 button.zeitstrahl-teil:hover { background: var(--ph); color: #fff; }
 .zeitstrahl-teil.leer { background: repeating-linear-gradient(45deg, #fff, #fff 5px, var(--flaeche-zart) 5px, var(--flaeche-zart) 10px); border-bottom-color: var(--rand-feld); color: var(--text-leise); }

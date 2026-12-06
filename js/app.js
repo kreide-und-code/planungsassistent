@@ -85,7 +85,7 @@
       // Status auch für Screenreader (nicht nur über die Farbe)
       var sr = b.querySelector(".sr-only");
       if (!sr) { sr = document.createElement("span"); sr.className = "sr-only"; b.appendChild(sr); }
-      sr.textContent = f.length ? " (noch gesperrt)" : erledigt(n) ? " (erledigt)" : " (offen)";
+      sr.textContent = f.length ? " (noch gesperrt)" : erledigt(n) ? " (abgeschlossen)" : " (offen)";
     });
     var weiter = document.getElementById("btn-weiter"), hinweis = document.getElementById("weiter-hinweis");
     if (!weiter) return;
@@ -406,7 +406,7 @@
     renderLehrplanBereich();
   }
 
-  // Dauer direkt unter dem Klassenprofil; optionale Angaben aufklappbar
+  // Dauer direkt unter dem Klassenprofil; optionale Angaben über eine Checkbox
   function renderDauer() {
     var c = PA.leeren(document.getElementById("bereich-dauer"));
     var k3 = el("div", { class: "karte" }, [el("h3", { text: "Dauer und Schwerpunkt" })]);
@@ -416,18 +416,25 @@
       Z.dauerWert = einheit.value === "minuten" ? Number(Z.dauerWert) * lektionsdauer() : Math.max(1, Math.round(Number(Z.dauerWert) / lektionsdauer()));
       sichern(); renderDauer(); fokus("dauer-einheit");
     } }, [el("option", { value: "lektionen", selected: Z.dauerEinheit === "lektionen", text: "Lektionen" }), el("option", { value: "minuten", selected: Z.dauerEinheit === "minuten", text: "Minuten" })]);
-    k3.appendChild(el("div", { class: "zeile" }, [
-      el("div", {}, [el("label", { for: "dauer-wert", text: "Dauer der Sequenz" }), wert]),
+    k3.appendChild(el("div", { class: "zeile eng" }, [
+      el("div", {}, [el("label", { for: "dauer-wert", text: "Dauer" }), wert]),
       el("div", {}, [el("label", { for: "dauer-einheit", text: "Einheit" }), einheit])
     ]));
     var datum = el("input", { type: "date", id: "datum", value: Z.datum, onchange: function () { Z.datum = datum.value; sichern(); } });
     var beginn = el("input", { type: "time", id: "beginn", value: Z.beginn, onchange: function () { Z.beginn = beginn.value; sichern(); } });
     var pausen = el("input", { type: "text", id: "pausen", value: Z.pausen, placeholder: "z. B. 5, 15", "aria-describedby": "pausen-hilfe", onchange: function () { Z.pausen = pausen.value; sichern(); } });
     var sp = el("input", { type: "text", id: "schwerpunkt", value: Z.schwerpunkt, placeholder: "z. B. aktuelle Abstimmung, Bezug zum Betrieb", oninput: function () { Z.schwerpunkt = sp.value; sichern(); } });
-    // Optionale Angaben immer eingeklappt; was ausgefüllt ist, steht in der Titelzeile
-    var gesetzt = [Z.datum ? "Datum" : "", Z.beginn ? "Beginn" : "", Z.pausen ? "Pausen" : "", Z.schwerpunkt ? "Schwerpunkt" : ""].filter(Boolean);
-    k3.appendChild(el("details", {}, [
-      el("summary", { text: "Weitere Angaben (optional): Datum, Uhrzeit, Pausen, Schwerpunkt" + (gesetzt.length ? " · ausgefüllt: " + gesetzt.join(", ") : "") }),
+    // Optionale Angaben über eine Checkbox ein- und ausblenden. Ausgeblendete Werte bleiben erhalten
+    // und fliessen wie bisher in die Planung ein (kontext()).
+    var an = Z.zusatzAngaben != null ? !!Z.zusatzAngaben : !!(Z.datum || Z.beginn || Z.pausen || Z.schwerpunkt);
+    var felder = el("div", { id: "zusatz-felder", class: "zusatz-felder", hidden: !an });
+    var check = el("input", { type: "checkbox", id: "zusatz-an", checked: an, "aria-controls": "zusatz-felder", "aria-expanded": an ? "true" : "false", onchange: function () {
+      Z.zusatzAngaben = check.checked; felder.hidden = !check.checked;
+      check.setAttribute("aria-expanded", check.checked ? "true" : "false"); sichern();
+    } });
+    var zusatzLabel = el("label", { class: "inline", for: "zusatz-an" }, [check, el("span", {}, ["Datum, Uhrzeit, Pausen und Schwerpunkt ", el("span", { class: "optional", text: "(optional)" })])]);
+    k3.appendChild(el("div", { class: "zusatz" }, [zusatzLabel, felder]));
+    [
       el("div", { class: "zeile" }, [
         el("div", {}, [el("label", { for: "datum", text: "Datum" }), datum]),
         el("div", {}, [el("label", { for: "beginn", text: "Beginn" }), beginn]),
@@ -435,7 +442,7 @@
       ]),
       el("p", { class: "hilfe", text: "Mit Beginn und Pausen zeigt der Verlaufsplan Uhrzeiten (wie in einer Unterrichtsplanung üblich)." }),
       el("label", { for: "schwerpunkt", text: "Inhaltlicher Schwerpunkt" }), sp
-    ]));
+    ].forEach(function (k) { felder.appendChild(k); });
     c.appendChild(k3);
   }
 

@@ -88,12 +88,13 @@
 
   function zusammenfassung(p) {
     var geraete = { keine: "keine Geräte", einige: "einige Geräte", alle: "alle mit Gerät (BYOD)" }[p.geraete];
-    return PA.el("p", { class: "hilfe" }, [
-      [p.beruf, p.lehrjahr + ". Lehrjahr", "ca. " + p.groesse + " Lernende", "Sprachniveau " + p.sprachniveau,
-        geraete, p.beamer ? "Beamer" : "kein Beamer", p.visualizer ? "Visualizer" : "", p.flipchart ? "Flipchart" : "",
-        p.bewegung ? "Platz für Bewegung" : "kein Platz für Bewegung",
-        p.lektionsdauer + " Min. pro Lektion"].filter(Boolean).join(" · ")
-    ]);
+    // Ein Chip pro Merkmal, rein informativ (nicht anklickbar)
+    var merkmale = [p.beruf, p.lehrjahr + ". Lehrjahr", "ca. " + p.groesse + " Lernende", "Sprachniveau " + p.sprachniveau,
+      geraete, p.beamer ? "Beamer" : "kein Beamer", p.visualizer ? "Visualizer" : "", p.flipchart ? "Flipchart" : "",
+      p.bewegung ? "Platz für Bewegung" : "kein Platz für Bewegung",
+      p.lektionsdauer + " Min. pro Lektion"].filter(Boolean);
+    return PA.el("ul", { class: "chips", "aria-label": "Merkmale des Profils" },
+      merkmale.map(function (m) { return PA.el("li", { class: "chip", text: m }); }));
   }
 
   // Lehrplan des Profils (oder der erste vorhandene)
