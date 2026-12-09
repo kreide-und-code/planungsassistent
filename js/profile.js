@@ -82,19 +82,22 @@
         } }
       ])
     ]));
-    if (akt) karte.appendChild(zusammenfassung(akt));
+    if (akt) karte.appendChild(zusammenfassung(akt, function (feldId) { oeffneFormular(PA.kopie(akt), container, feldId); }));
     container.appendChild(karte);
   }
 
-  function zusammenfassung(p) {
+  // Ein Chip pro Merkmal; ein Klick öffnet die Bearbeitungsmaske direkt beim zugehörigen Feld
+  function zusammenfassung(p, bearbeiten) {
     var geraete = { keine: "keine Geräte", einige: "einige Geräte", alle: "alle mit Gerät (BYOD)" }[p.geraete];
-    // Ein Chip pro Merkmal, rein informativ (nicht anklickbar)
-    var merkmale = [p.beruf, p.lehrjahr + ". Lehrjahr", "ca. " + p.groesse + " Lernende", "Sprachniveau " + p.sprachniveau,
-      geraete, p.beamer ? "Beamer" : "kein Beamer", p.visualizer ? "Visualizer" : "", p.flipchart ? "Flipchart" : "",
-      p.bewegung ? "Platz für Bewegung" : "kein Platz für Bewegung",
-      p.lektionsdauer + " Min. pro Lektion"].filter(Boolean);
-    return PA.el("ul", { class: "chips", "aria-label": "Merkmale des Profils" },
-      merkmale.map(function (m) { return PA.el("li", { class: "chip", text: m }); }));
+    var merkmale = [[p.beruf, "pf-beruf"], [p.lehrjahr + ". Lehrjahr", "pf-lehrjahr"], ["ca. " + p.groesse + " Lernende", "pf-groesse"],
+      ["Sprachniveau " + p.sprachniveau, "pf-sprache"], [geraete, "pf-geraete"], [p.beamer ? "Beamer" : "kein Beamer", "pf-beamer"],
+      [p.visualizer ? "Visualizer" : "", "pf-visualizer"], [p.flipchart ? "Flipchart" : "", "pf-flipchart"],
+      [p.bewegung ? "Platz für Bewegung" : "kein Platz für Bewegung", "pf-bewegung"],
+      [p.lektionsdauer + " Min. pro Lektion", "pf-dauer"]].filter(function (m) { return m[0]; });
+    return PA.el("ul", { class: "chips", "aria-label": "Merkmale des Profils (anklicken zum Bearbeiten)" },
+      merkmale.map(function (m) {
+        return PA.el("li", {}, [PA.el("button", { type: "button", class: "chip", title: "Bearbeiten", onclick: function () { bearbeiten(m[1]); }, text: m[0] })]);
+      }));
   }
 
   // Lehrplan des Profils (oder der erste vorhandene)
@@ -106,7 +109,7 @@
     return PA.el("div", {}, [PA.el("label", { for: id, text: text }), eingabe, hilfe ? PA.el("p", { class: "hilfe", id: id + "-hilfe", text: hilfe }) : null]);
   }
 
-  function oeffneFormular(p, container) {
+  function oeffneFormular(p, container, fokusId) {
     var dlg = document.getElementById("dialog-profil");
     PA.leeren(dlg);
     var lpOptionen = PA.lehrplaene.alle().map(function (lp) { return PA.el("option", { value: lp.id, selected: lp.id === p.lehrplanId, text: lp.titel }); });
@@ -185,7 +188,15 @@
     });
     dlg.appendChild(f);
     dlg.showModal();
-    e.name.focus();
+    // Aus einem Chip: direkt zum Feld springen und es kurz hervorheben, sonst beim Profilnamen beginnen
+    var ziel = fokusId && document.getElementById(fokusId);
+    if (ziel) {
+      ziel.focus();
+      var block = ziel.closest("label.inline") || ziel.closest(".zeile > div") || ziel.parentNode;
+      block.scrollIntoView({ block: "center" });
+      block.classList.add("feld-ziel");
+      setTimeout(function () { block.classList.remove("feld-ziel"); }, 1600);
+    } else e.name.focus();
   }
 
   function exportieren() {

@@ -400,9 +400,12 @@ button.kopf-knopf[hidden] { display: none; }
 .profil-zeile { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .profil-zeile select { flex: 1 1 12rem; width: auto; }
 .profil-zeile > .menue { display: inline-flex; }
-/* Profilmerkmale als Chips: rein informativ, gleicher Abstand waagrecht und senkrecht */
+/* Profilmerkmale als Chips: Klick öffnet die Maske beim Feld; gleicher Abstand waagrecht und senkrecht */
 .chips { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: var(--abstand-gruppe) 0 0; }
-.chip { font-size: .9rem; line-height: 1.4; color: var(--text-leise); background: var(--akzent-hell); border: 1px solid var(--rand); border-radius: 999px; padding: .15rem .65rem; }
+button.chip { min-height: 0; display: inline-block; font-size: .9rem; font-weight: normal; line-height: 1.4; color: var(--text-leise); background: var(--akzent-hell); border: 1px solid var(--rand); border-radius: 999px; padding: .15rem .65rem; }
+button.chip:hover { background: var(--akzent-mittel); border-color: var(--akzent); color: var(--akzent); }
+/* Ziel nach Klick auf einen Chip kurz hervorheben */
+.feld-ziel { background: var(--akzent-hell); border-radius: 8px; box-shadow: 0 0 0 .35rem var(--akzent-hell); transition: background-color .4s ease, box-shadow .4s ease; }
 .karte > .label-mit-info:first-child { margin-top: 0; }
 .karte > .label-mit-info:first-child h3 { margin: 0; }
 
