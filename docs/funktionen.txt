@@ -101,11 +101,14 @@ FUNKTIONEN NACH SCHRITTEN
     mit Lektionsgrenzen, Methodenkatalog, Regeln zu Quellen und Urheberrecht, festes JSON-Format).
     Passende Methode vor strenger AVIVA-Reihenfolge: Schlaufen, wiederholte Phasen und Methoden über
     mehrere Phasen sind erlaubt; Ergebnisse sichern, Abweichungen kurz begründen.
-    Claude Code liest die Unterlagen im Arbeitsordner und speichert den Vorschlag im Unterordner
-    «planungsassistent-vorschlaege» als «vorschlag-<thema>-<datum>-HHMM.json» (Thema: Lehrplan-Nummer und
+    Claude Code liest die Unterlagen im Arbeitsordner und speichert den Vorschlag im Ablageordner
+    (Feld «Ablageordner für den Vorschlag», Einstellung «pa.v1.vorschlagOrdner», nicht Teil der Planung;
+    leer = Unterordner «planungsassistent-vorschlaege»; ein Name gilt als Unterordner des Arbeitsordners,
+    ein absoluter Pfad als fester Ordner; Anführungszeichen und Schrägstrich am Ende werden entfernt)
+    als «vorschlag-<thema>-<datum>-HHMM.json» (Thema: Lehrplan-Nummer und
     Unterthema bzw. eigener Titel, ohne Umlaute, höchstens 40 Zeichen an einer Wortgrenze; Datum vom
     Erstellen des Auftrags; die Uhrzeit HHMM setzt Claude Code ein, damit der Auftragstext stabil bleibt
-    und nichts überschrieben wird). Dateien in diesem Unterordner gelten laut Auftrag nicht als
+    und nichts überschrieben wird). Dateien im Ablageordner gelten laut Auftrag nicht als
     Unterlagen. Die App lädt und
     prüft die Datei (gültige Phasen, Minuten, unbekannte Methoden, Lektionsgrenzen, Summe) und
     übernimmt Begründung und Literaturquelle pro Zeile. Die App selbst liest keine Bücher.

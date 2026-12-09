@@ -25,8 +25,21 @@
       }).join("\n");
   }
 
-  // Ablage der Vorschläge: eigener Unterordner im Arbeitsordner, damit sie nicht als Unterlagen gelesen werden
+  // Ablage der Vorschläge: Standard ist ein eigener Unterordner im Arbeitsordner, damit sie nicht als Unterlagen
+  // gelesen werden. Die Lehrperson kann einen anderen Ordner angeben (relativ zum Arbeitsordner oder absolut).
   var ORDNER = "planungsassistent-vorschlaege";
+  // Eingabe bereinigen: Anführungszeichen (Windows «Als Pfad kopieren») und Schrägstriche am Ende entfernen
+  function ordnerBereinigen(o) {
+    var s = String(o || "").trim().replace(/^["'«]+|["'»]+$/g, "").trim();
+    if (!/^[A-Za-z]:[\\\/]?$|^[\\\/]$/.test(s)) s = s.replace(/[\\\/]+$/, "");
+    return s || ORDNER;
+  }
+  function istAbsolut(o) { return /^[A-Za-z]:[\\\/]|^[\\\/]|^~[\\\/]/.test(o); }
+  // Ordner, wie er im Auftrag steht
+  function ordnerText(o) {
+    o = ordnerBereinigen(o);
+    return istAbsolut(o) ? "im Ordner «" + o + "»" : "im Unterordner «" + o + "» des aktuellen Arbeitsordners";
+  }
   // Dateiname ohne Uhrzeit, z. B. «vorschlag-slp2-budget-2026-12-04». Die Uhrzeit (HHMM) setzt Claude Code beim
   // Speichern selbst ein: So bleibt der Auftragstext stabil (Kopier-Status) und nichts wird überschrieben.
   function dateiStamm(k) {
@@ -55,7 +68,7 @@
     } else {
       t.push("Stütze dich auf die Unterlagen im aktuellen Arbeitsordner und in allen weiteren Ordnern, die dieser Sitzung hinzugefügt wurden (z. B. frühere Unterrichtsplanungen).");
       t.push("Lies dort die Dateien, die für Unterrichtsplanung, Methodenwahl, Lernziele und Lernkontrollen relevant sind (z. B. PDF, Word). Wenn eine Datei nicht lesbar ist, nenne sie am Schluss.");
-      t.push("Ausnahme: Der Unterordner «" + ORDNER + "» enthält frühere, ungeprüfte KI-Vorschläge. Verwende Dateien daraus nicht als Unterlagen.");
+      t.push("Ausnahme: Der Ordner «" + ordnerBereinigen(k.vorschlagOrdner) + "» enthält frühere, ungeprüfte KI-Vorschläge. Verwende Dateien daraus nicht als Unterlagen.");
     }
     t.push("");
     t.push("# Klasse");
@@ -97,7 +110,7 @@
     t.push("");
     t.push("# Ausgabe");
     if (chat) t.push("Gib den Vorschlag als JSON in einem einzigen Codeblock aus (ohne Kommentare im JSON). Falls du Dateien erstellen kannst, biete ihn zusätzlich als Datei «" + dateiStamm(k) + ".json» zum Herunterladen an. Format genau so:");
-    else t.push("Speichere den Vorschlag als Datei «" + ORDNER + "/" + dateiStamm(k) + "-HHMM.json» (UTF-8) im aktuellen Arbeitsordner. Ersetze HHMM durch die aktuelle Uhrzeit (z. B. 1430). Lege den Unterordner an, falls er fehlt, und überschreibe keine bestehende Datei. Format genau so:");
+    else t.push("Speichere den Vorschlag " + ordnerText(k.vorschlagOrdner) + " als Datei «" + dateiStamm(k) + "-HHMM.json» (UTF-8). Ersetze HHMM durch die aktuelle Uhrzeit (z. B. 1430). Lege den Ordner an, falls er fehlt, und überschreibe keine bestehende Datei. Nenne am Schluss den vollständigen Pfad der Datei. Format genau so:");
     t.push(JSON.stringify({
       typ: TYP, version: 1, titel: "kurzer Titel der Sequenz",
       zeilen: [{ phase: "ankommen", minuten: 5, methode_id: "blitzlicht", methode: "Blitzlicht", sozialform: "Plenum", ablauf: "Was die Lehrperson und die Lernenden tun, 1–3 Sätze.", begruendung: "Warum hier, mit Bezug zu den Unterlagen.", quelle: "Autor/Titel oder Datei, S. 12" }],
@@ -153,5 +166,5 @@
     return r;
   }
 
-  PA.vorschlag = { regelnAktualitaet: regelnAktualitaet, auftrag: auftrag, pruefe: pruefe, ORDNER: ORDNER, dateiStamm: dateiStamm };
+  PA.vorschlag = { regelnAktualitaet: regelnAktualitaet, auftrag: auftrag, pruefe: pruefe, ORDNER: ORDNER, ordnerBereinigen: ordnerBereinigen, istAbsolut: istAbsolut, dateiStamm: dateiStamm };
 })();

@@ -22,6 +22,8 @@
   // KI-Werkzeug (Claude Code oder KI-Chat): eigene Einstellung, bleibt auch bei «Neue Planung» erhalten
   function kiWerkzeug() { return PA.speicher.lesen("kiWerkzeug", "code") === "chat" ? "chat" : "code"; }
   function setzeKiWerkzeug(w) { PA.speicher.schreiben("kiWerkzeug", w); }
+  // Ablageordner für Vorschläge aus Weg B (Claude Code): eigene Einstellung wie das KI-Werkzeug, nicht Teil der Planung
+  function vorschlagOrdner() { return PA.vorschlag.ordnerBereinigen(PA.speicher.lesen("vorschlagOrdner", "")); }
   // Auswahl als Kacheln; prefix trennt die Felder in Schritt 1 (Lehrplan) und Schritt 2 (Weg B)
   function kiWerkzeugWahl(prefix, beiWechsel) {
     function option(wert, titel, text) {
@@ -370,7 +372,7 @@
       schwerpunkt: Z.schwerpunkt, gesamtMin: gesamtMin(), lektionen: Z.dauerEinheit === "lektionen" ? Number(Z.dauerWert) : null,
       lektionsdauer: lektionsdauer(), plan: planZeilen(), hinweise: Z.hinweise, material: Z.material,
       datum: Z.datum ? Z.datum.split("-").reverse().map(function (x, i) { return i < 2 ? String(Number(x)) : x; }).join(".") : "", beginn: beginnMin() !== null ? uhr(0) : "", pausen: pausenListe().slice(0, Math.max(0, anzahlLektionen() - 1)),
-      literatur: !!Z.literaturImPrompt, kiWerkzeug: kiWerkzeug(), vorlageArt: Z.vorlageArt || "lektion",
+      literatur: !!Z.literaturImPrompt, kiWerkzeug: kiWerkzeug(), vorschlagOrdner: vorschlagOrdner(), vorlageArt: Z.vorlageArt || "lektion",
       schluesselbegriffe: String(Z.schluessel || "").split(/\s*;\s*/).filter(Boolean), schluesselAngepasst: !!Z.schluesselManuell
     };
   }
@@ -907,12 +909,32 @@
     ] : [
       el("li", { text: "Planungsauftrag kopieren." }),
       el("li", { text: "Claude Code mit dem Ordner der Unterlagen öffnen (Desktop-App «Code»: diesen Ordner wählen; oder im Terminal dort «claude»). Weitere Ordner bei Bedarf der Sitzung hinzufügen. Dann den Auftrag einfügen." }),
-      el("li", {}, ["Claude Code speichert den Vorschlag im Unterordner «" + PA.vorschlag.ORDNER + "» als ", el("code", { text: PA.vorschlag.dateiStamm(k) + "-HHMM.json" }), " (HHMM = Uhrzeit) und nennt den Pfad. Frühere Vorschläge bleiben erhalten und gelten nicht als Unterlagen."]),
+      el("li", {}, ["Claude Code speichert den Vorschlag im Ablageordner (siehe unten) als ", el("code", { text: PA.vorschlag.dateiStamm(k) + "-HHMM.json" }), " (HHMM = Uhrzeit) und nennt den Pfad. Frühere Vorschläge bleiben erhalten und gelten nicht als Unterlagen."]),
       el("li", { text: "Hier «Vorschlag laden» wählen und die Datei öffnen. Danach in Schritt 3 anpassen." })
     ]));
     var kk;   // Kopier-Knopf, siehe unten
     var auftragTa = el("textarea", { id: "planungsauftrag", class: "prompt-text", readonly: true });
     auftragTa.value = PA.vorschlag.auftrag(k);
+    // Ablageordner (nur Claude Code). Der Browser kann keinen Ordnerpfad auslesen, darum als Texteingabe.
+    if (!chat) {
+      var ordnerHilfe = el("p", { class: "hilfe", id: "vorschlag-ordner-hilfe" });
+      var ordnerFeld = el("input", { type: "text", id: "vorschlag-ordner", value: vorschlagOrdner(), spellcheck: "false",
+        placeholder: PA.vorschlag.ORDNER, "aria-describedby": "vorschlag-ordner-hilfe", onchange: function () {
+          var o = PA.vorschlag.ordnerBereinigen(ordnerFeld.value);
+          PA.speicher.schreiben("vorschlagOrdner", o === PA.vorschlag.ORDNER ? "" : o);
+          ordnerFeld.value = o; k.vorschlagOrdner = o;
+          auftragTa.value = PA.vorschlag.auftrag(k); ordnerHilfeText(); kk.aktualisieren();
+        } });
+      var ordnerHilfeText = function () {
+        var o = vorschlagOrdner();
+        ordnerHilfe.textContent = (PA.vorschlag.istAbsolut(o)
+          ? "Fester Ordner. Liegt er ausserhalb des Arbeitsordners, fragt Claude Code beim Speichern um Erlaubnis."
+          : "Unterordner des Ordners, in dem Claude Code geöffnet wird.") +
+          " Möglich ist ein Name (z. B. «" + PA.vorschlag.ORDNER + "») oder ein ganzer Pfad (Windows: Ordner im Explorer mit Rechtsklick → «Als Pfad kopieren»). Gilt für alle Planungen; leer = Standard.";
+      };
+      ordnerHilfeText();
+      kB.appendChild(el("div", { class: "feld" }, [el("label", { for: "vorschlag-ordner", text: "Ablageordner für den Vorschlag" }), ordnerFeld, ordnerHilfe]));
+    }
     kB.appendChild(el("details", {}, [el("summary", { text: "Planungsauftrag anzeigen (Prompt)" }), el("label", { for: "planungsauftrag", text: chat ? "Planungsauftrag für den KI-Chat" : "Planungsauftrag für Claude Code" }), auftragTa]));
     var fehlerBox = el("div", { id: "vorschlag-fehler", class: "hinweis fehler", hidden: true, tabindex: "-1" });
     // Gemeinsame Übernahme für Datei und eingefügten Text

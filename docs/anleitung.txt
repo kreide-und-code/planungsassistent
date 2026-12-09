@@ -29,9 +29,11 @@ A Sofort-Vorschlag aus dem Methodenkatalog: Aufbau wählen («AVIVA je Lektion»
 B Vorschlag mit KI generieren: zuerst das KI-Werkzeug wählen (die Wahl bleibt gespeichert).
   - Claude Code: Planungsauftrag kopieren, Claude Code im Ordner mit den Unterlagen öffnen (z. B.
     frühere Unterrichtsplanungen; weitere Ordner bei Bedarf der Sitzung hinzufügen) und den Auftrag
-    einfügen. Claude Code speichert den Vorschlag im Unterordner «planungsassistent-vorschlaege» als
+    einfügen. Claude Code speichert den Vorschlag im «Ablageordner für den Vorschlag» als
     «vorschlag-<thema>-<datum>-<uhrzeit>.json» (nichts wird überschrieben); diese Datei mit
-    «Vorschlag laden» öffnen.
+    «Vorschlag laden» öffnen. Standard-Ablageordner ist der Unterordner «planungsassistent-vorschlaege»;
+    im Feld lässt sich ein anderer Name oder ein ganzer Pfad eintragen (Windows: Rechtsklick auf den
+    Ordner → «Als Pfad kopieren»). Die Angabe gilt für alle Planungen.
   - KI-Chat (z. B. ChatGPT, Gemini, Copilot): Planungsauftrag kopieren, im Chat die Unterlagen
     hochladen (Bücher nur, sofern die Lizenz das erlaubt) und den Auftrag einfügen. Die KI gibt das
     JSON in einem Codeblock aus; den Codeblock kopieren, in das Feld «Vorschlag aus dem Chat» einfügen
