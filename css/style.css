@@ -39,6 +39,8 @@
 }
 
 * { box-sizing: border-box; }
+/* hidden gilt immer, auch wenn eine Regel display setzt (z. B. button: inline-flex) */
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
