@@ -280,6 +280,8 @@
     return res.filter(function (b) { return b.minuten > 0; });
   }
   function signatur() { return gesamtMin() + "|" + lektionsdauer(); }
+  // Stand der Lernziele beim Vorschlag (Text und Zielebene), um spätere Änderungen in Schritt 3 anzuzeigen
+  function lzSignatur() { return Z.lernziele.filter(function (z) { return z.text.trim(); }).map(function (z) { return z.text.trim() + "§" + ebeneVon(z); }).sort().join("¦"); }
   function ablaufSumme() { return Z.ablauf.reduce(function (s, b) { return s + (Number(b.minuten) || 0); }, 0); }
   function blockName(b) { return b.phasen.map(PA.phasenName).join(" + "); }
   // Farbverlauf über die Phasen einer Methode, die mehrere Phasen abdeckt (Anteile nach Minuten).
@@ -373,7 +375,7 @@
 
   // Automatischer Vorschlag: Vorlage anlegen und pro Baustein die bestbewertete Methode wählen.
   function autoVorschlag(art) {
-    Z.vorlageArt = art; Z.ablauf = vorlage(art); Z.ablaufFuer = signatur(); Z.verworfen = {}; Z.herkunft = "katalog";
+    Z.vorlageArt = art; Z.ablauf = vorlage(art); Z.ablaufFuer = signatur(); Z.lernzieleFuer = lzSignatur(); Z.verworfen = {}; Z.herkunft = "katalog";
     for (var i = 0; i < Z.ablauf.length; i++) {
       var b = Z.ablauf[i];
       if (b.methodeId) continue;
@@ -396,7 +398,7 @@
       b.begruendung = z.begruendung; b.quelleText = z.quelleText;
       return b;
     });
-    Z.ablaufFuer = signatur(); Z.verworfen = {}; Z.herkunft = "literatur";
+    Z.ablaufFuer = signatur(); Z.lernzieleFuer = lzSignatur(); Z.verworfen = {}; Z.herkunft = "literatur";
     if (r.hinweise && !Z.hinweise) Z.hinweise = r.hinweise;
     sichern();
   }
@@ -913,7 +915,7 @@
       panel.appendChild(el("p", { class: "hilfe", text: "Legt nur die AVIVA-Zeilen an, ohne Methoden. Die Methoden werden in Schritt 3 gewählt." }));
       panel.appendChild(aufbauWahl());
       panel.appendChild(el("div", { class: "knopfleiste" }, [el("button", { type: "button", onclick: function () {
-        ersetzen(function () { Z.ablauf = vorlage(art); Z.ablaufFuer = signatur(); Z.verworfen = {}; Z.herkunft = "leer"; sichern(); zeigeSchritt(3, true); });
+        ersetzen(function () { Z.ablauf = vorlage(art); Z.ablaufFuer = signatur(); Z.lernzieleFuer = lzSignatur(); Z.verworfen = {}; Z.herkunft = "leer"; sichern(); zeigeSchritt(3, true); });
       }, text: "Zeiteinteilung anlegen →" })]));
       return;
     }
@@ -1077,6 +1079,11 @@
     var s = ablaufSumme(), g = k.gesamtMin;
     karte.appendChild(el("p", {}, [el("span", { class: s === g ? "summe-ok" : "summe-falsch", text: "Summe " + s + " von " + g + " Minuten" + (s === g ? " ✓" : " – " + (s > g ? "zu viel: " + (s - g) : "es fehlen " + (g - s)) + " Minuten") })]));
     if (Z.ablaufFuer && Z.ablaufFuer !== signatur()) karte.appendChild(el("p", { class: "hinweis warn nicht-drucken", text: "Die Dauer oder Lektionsdauer wurde seit dem Vorschlag geändert. Zeiten anpassen oder in Schritt 2 neu erzeugen." }));
+    // Lernziele seit dem Vorschlag geändert: Plan bleibt, Methoden wurden aber für die früheren Lernziele gewählt
+    if (Z.ablauf.length && Z.lernzieleFuer != null && Z.lernzieleFuer !== lzSignatur()) karte.appendChild(el("div", { class: "hinweis warn nicht-drucken" }, [
+      el("p", { text: "Die Lernziele wurden seit dem Vorschlag geändert. Der Verlaufsplan bleibt unverändert; die Methoden wurden für die früheren Lernziele gewählt. Methoden prüfen oder in Schritt 2 einen neuen Vorschlag erzeugen." }),
+      el("button", { type: "button", class: "sekundaer klein", onclick: function () { Z.lernzieleFuer = lzSignatur(); sichern(); renderSchritt3(); fokus("titel-3"); }, text: "Hinweis ausblenden" })
+    ]));
     // Hinweise aus einem geladenen Vorschlag bleiben sichtbar, bis sie ausgeblendet werden
     if (Z.importHinweise && Z.importHinweise.length) karte.appendChild(el("div", { class: "hinweis warn nicht-drucken" }, [
       el("strong", { text: "Hinweise zum geladenen Vorschlag" }), el("ul", {}, Z.importHinweise.map(function (h) { return el("li", { text: h }); })),

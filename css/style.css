@@ -192,7 +192,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .hinweis.fehler { border-color: var(--fehler); background: var(--fehler-hell); }
 .hinweis.ok { border-color: var(--salbei); background: var(--ok-hell); }
 .hinweis ul { margin: .3rem 0 0; padding-left: 1.2rem; }
-
+.hinweis > p:first-child { margin-top: 0; }
 .meldung { position: fixed; right: 1.25rem; bottom: 1.25rem; max-width: 26rem; padding: .8rem 1.1rem; border-radius: var(--radius); box-shadow: var(--schatten-hoch); z-index: 20; background: #fff; border: none; border-left: 4px solid var(--akzent); }
 .meldung.ok { border-left-color: var(--salbei); }
 .meldung.fehler { border-left-color: var(--fehler); }
