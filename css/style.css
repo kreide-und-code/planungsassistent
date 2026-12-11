@@ -26,7 +26,6 @@
   --schatten: 0 1px 2px rgba(33, 29, 43, .06), 0 4px 16px rgba(33, 29, 43, .06);
   --schatten-hoch: 0 2px 6px rgba(33, 29, 43, .08), 0 12px 32px rgba(33, 29, 43, .12);
   --fokus: 3px solid var(--akzent);
-  --breite: 1280px;
   /* Seitenraster: Abstand zwischen Karten, Innenabstand der Karten, Abstände im Formular */
   --raster-gap: 1.25rem;
   --karte-pad-x: 1.5rem;
@@ -62,7 +61,7 @@ body {
 /* Gemeinsamer Container: Kopf-Inhalt, Inhalt und Fussleisten-Inhalt max. 840px, zentriert.
    Die Farbflächen von Kopf und Fussleiste gehen über die ganze Fensterbreite. */
 :root { --container: 840px; --seiten-pad: 1.5rem; }
-.kopf-innen, .stepper, main { max-width: calc(var(--container) + 2 * var(--seiten-pad)); margin-left: auto; margin-right: auto; padding-left: var(--seiten-pad); padding-right: var(--seiten-pad); }
+.kopf-innen, .stepper, main, .fuss { max-width: calc(var(--container) + 2 * var(--seiten-pad)); margin-left: auto; margin-right: auto; padding-left: var(--seiten-pad); padding-right: var(--seiten-pad); }
 .kopf { background: var(--akzent); color: #fff; }
 .kopf-innen { padding-top: 1.1rem; display: flex; align-items: flex-start; gap: .9rem; }
 /* Logo: weisse Kachel auf Aubergine, so hoch wie Titel und Datenschutzzeile zusammen */
@@ -498,11 +497,12 @@ button.zeitstrahl-teil.mehrere:hover { background: var(--mp-kraeftig); }
 .zt-name { overflow: hidden; text-overflow: ellipsis; }
 .zt-min { font-weight: normal; opacity: .8; }
 
-.fuss { max-width: var(--breite); margin: 0 auto; padding: 1.25rem 1.5rem 2rem; color: var(--text-leise); font-size: .85rem; border-top: 1px solid var(--rand); }
+.fuss { padding-top: 1.25rem; padding-bottom: 2rem; color: var(--text-leise); font-size: .85rem;
+  /* Linie oben nur so breit wie der Inhalt (bündig mit den Karten) */
+  background: linear-gradient(var(--rand), var(--rand)) center top / calc(100% - 2 * var(--seiten-pad)) 1px no-repeat; }
 
 @media (max-width: 640px) {
   :root { --seiten-pad: 1rem; }
-  .fuss { padding-left: 1rem; padding-right: 1rem; }
   .kopf h1 { font-size: 1.2rem; }
   .logo { width: 3rem; height: 3rem; }
   .kopf-innen { gap: .7rem; }
