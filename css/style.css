@@ -63,31 +63,20 @@ body {
 :root { --container: 840px; --seiten-pad: 1.5rem; }
 .kopf-innen, main, .fuss { max-width: calc(var(--container) + 2 * var(--seiten-pad)); margin-left: auto; margin-right: auto; padding-left: var(--seiten-pad); padding-right: var(--seiten-pad); }
 .kopf { background: var(--akzent); color: #fff; }
-/* Kopf: Logo links über zwei Zeilen (Titel, Pills); Titel und Pills an derselben linken Kante.
-   Logogrösse = Höhe Titelzeile + Abstand + Pill-Zeile (--logo, gemessen in app.js). */
-.kopf-innen { padding-top: 1.1rem; padding-bottom: 1rem; display: grid; grid-template-columns: var(--logo, 3.75rem) minmax(0, 1fr);
-  grid-template-areas: "logo titel" "logo nav"; column-gap: .9rem; row-gap: 1rem; align-items: start; }
+/* Kopf (alle Breiten): Zeile A = Logo + zweizeiliger Titelblock + «Neue Planung»; Zeile B = Pills ab der linken Logo-Kante.
+   Logo genau so hoch wie zwei Titelzeilen: Titel 1.45rem + Untertitel 1rem, je Zeilenhöhe 1.55.
+   Bricht der Titelblock auf Mobile um, wächst das Logo nicht mit (oben ausgerichtet). */
+.kopf-innen { --logo: calc((1.45rem + 1rem) * 1.55); padding-top: 1.1rem; padding-bottom: 1rem; display: grid; grid-template-columns: var(--logo) minmax(0, 1fr);
+  grid-template-areas: "logo titel" "nav nav"; column-gap: .9rem; row-gap: 1rem; align-items: start; }
 /* Logo: weisse Kachel auf Aubergine */
-.logo { grid-area: logo; width: var(--logo, 3.75rem); height: var(--logo, 3.75rem); display: block; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .25)); transition: opacity .15s ease; }
-/* Klebt der Kopf oben (nur noch die Pills sichtbar), wäre das Logo angeschnitten: dann ausblenden */
-.kopf-klebt .logo { opacity: 0; }
-/* Titelzeile: Titel links, «Neue Planung» rechts am Container, vertikal zur Titelzeile zentriert */
+.logo { grid-area: logo; width: var(--logo); height: var(--logo); display: block; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .25)); }
+/* Titelblock links, «Neue Planung» rechts am Container, vertikal zum Titelblock zentriert */
 .kopf-titel { grid-area: titel; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
-.kopf h1 { margin: 0; min-width: 0; font-size: 1.45rem; font-weight: 650; letter-spacing: -.01em; color: #fff; }
-.untertitel { font-weight: 400; font-size: 1rem; color: #ddd7ec; white-space: nowrap; }
+.kopf h1 { margin: 0; min-width: 0; font-size: 1.45rem; line-height: 1.55; font-weight: 650; letter-spacing: -.01em; color: #fff; }
+.untertitel { display: block; font-weight: 400; font-size: 1rem; line-height: 1.55; color: #ddd7ec; }
 .kopf-titel .kopf-knopf { flex: none; }
 .datenschutz-kurz { margin: 0 0 .4rem; font-weight: 600; color: var(--text); }   /* im Fuss */
 .stepper { grid-area: nav; min-width: 0; }
-/* Unter 900px (Mobile und Tablet): Logo in normaler Grösse neben der Titelzeile, Pills darunter über die volle Breite */
-@media (max-width: 899.98px) {   /* .98: auch bei Bruchteil-Breiten lückenlos zu «ab 900px» in app.js */
-  .kopf-innen { grid-template-columns: 3.75rem minmax(0, 1fr); grid-template-areas: "logo titel" "nav nav"; align-items: center; }
-  .logo { width: 3.75rem; height: 3.75rem; }
-  .kopf-klebt .logo { opacity: 1; }
-}
-@media (max-width: 640px) {
-  .kopf-innen { grid-template-columns: 3rem minmax(0, 1fr); }
-  .logo { width: 3rem; height: 3rem; }
-}
 .stepper ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .stepper button {
   display: inline-flex; align-items: center; gap: .45rem;
@@ -289,9 +278,10 @@ details.rahmen > summary { font-weight: 600; color: var(--akzent); margin-bottom
 .zeile > .breit { flex: 1 1 24rem; }
 .zeile > .breit input { max-width: none; }
 
-/* Schritt 3: Die Karte mit dem Verlaufsplan bricht aus der 840px-Spalte aus (max. 1200px, zentriert);
-   nie breiter als das Fenster minus Seitenabstand. Reicht es nicht, scrollt die Tabelle in der Karte. */
-.plan-karte { --plan-breite: min(1200px, calc(var(--fensterbreite, 100%) - 2 * var(--seiten-pad))); width: var(--plan-breite); max-width: none; margin-left: calc((100% - var(--plan-breite)) / 2); }
+/* Schritt 3: Die Karte mit dem Verlaufsplan ist so breit, wie die Tabelle braucht (--plan-noetig aus app.js), zentriert:
+   mindestens 840px, höchstens Fensterbreite minus Seitenabstand. Reicht auch das nicht, scrollt die Tabelle in der Karte. */
+.plan-karte { --plan-breite: min(max(var(--container), var(--plan-noetig, var(--container))), calc(var(--fensterbreite, 100%) - 2 * var(--seiten-pad)));
+  width: var(--plan-breite); max-width: none; margin-left: calc((100% - var(--plan-breite)) / 2); }
 
 /* Schritt 3: Tabelle */
 .methode-zelle .knopfleiste { margin: .4rem 0 0; }

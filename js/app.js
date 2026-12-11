@@ -1050,7 +1050,7 @@
       return;
     }
     var k = kontext(), p = k.profil;
-    var karte = el("div", { class: "karte plan-karte" });   // darf breiter sein als die Spalte (bis 1200px)
+    var karte = el("div", { class: "karte plan-karte" });   // darf breiter sein als die Spalte (so breit wie die Tabelle braucht, siehe planBreite)
     var themen = k.modus === "eigen" ? (Z.eigenTitel || "Eigenes Thema") : (k.bezug.map(function (x) { return x.themaId + " " + x.themaTitel + " – " + x.unterthemaTitel; }).join("; ") || "(kein Thema gewählt)");
     function angabe(name, wert) { return el("p", { class: "angabe" }, [el("strong", { text: name + ": " }), wert]); }
     karte.appendChild(el("details", { class: "rahmen" }, [el("summary", { text: "Rahmen der Planung: " + (p ? p.name : "kein Profil") + " · " + themen + " · " + k.lernziele.length + " Lernziel(e)" }),
@@ -1179,8 +1179,21 @@
       PA.infoTipp("Erstellt ein Dokument zum Weiterarbeiten ausserhalb der App: eine Word-Datei (.doc) im Aufbau einer Unterrichtsplanung (Kopftabelle, Verlaufsplanung mit Lektionen und Pausen, Quellen der Methoden). Die Spalten «Medien & Material» und «Zwischen-/Lernprodukt» bleiben leer zum Ergänzen. Die App kann die Word-Datei nicht wieder einlesen – der Arbeitsstand lässt sich unter «Sequenz speichern und öffnen» sichern.", "Was ist der Word-Export?")
     ]));
     c.appendChild(karte);
+    planBreite(true);
     nachRender.forEach(hoehe);
     c.appendChild(sequenzenKarte(themen));
+  }
+
+  // Verlaufsplan-Karte so breit, wie die Tabelle mindestens braucht (CSS begrenzt auf 840px bis Fensterbreite minus Rand).
+  // Gemessen wird die Mindestbreite der Tabelle (Hülle kurz auf 1px); bei Fensteränderungen neu, Textfeld-Höhen dann nachführen.
+  function planBreite(beimRendern) {
+    var karte = document.querySelector(".plan-karte"), t = karte && karte.querySelector("table.plan");
+    if (!t || !karte.offsetParent) return;
+    var huelle = t.parentNode;
+    huelle.style.width = "1px"; var noetig = t.offsetWidth; huelle.style.width = "";
+    var cs = getComputedStyle(karte), rand = karte.offsetWidth - karte.clientWidth + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    karte.style.setProperty("--plan-noetig", Math.ceil(noetig + rand) + "px");
+    if (!beimRendern) karte.querySelectorAll("table.plan textarea").forEach(hoehe);
   }
 
   // Zeitstrahl: pro Lektion ein Balken mit den Phasen (Farbe) und Minuten; Klick öffnet die Lektion
@@ -1460,23 +1473,16 @@
     document.getElementById("btn-neue-planung").addEventListener("click", neuePlanung);    neuKnopfZeigen();
     window.addEventListener("beforeprint", function () { document.querySelectorAll("details.rahmen").forEach(function (d) { d.open = true; }); });
     // Kopf: nur die Schritt-Pills bleiben beim Scrollen sichtbar (Versatz bis knapp über die Pills als CSS-Variable).
-    // Logo so gross wie Titelzeile + Abstand + Pill-Zeile (ab 900px). Dazu die Fensterbreite ohne Scrollbalken für die Fussleiste.
-    var kopf = document.querySelector(".kopf"), kopfVersatz = 0;
+    // Dazu die Fensterbreite ohne Scrollbalken (Fussleiste, Verlaufsplan-Karte).
+    var kopf = document.querySelector(".kopf"), letzteBreite = 0;
     function kopfHoehe() {
-      var s = document.documentElement.style, titel = document.querySelector(".kopf-titel"), nav = document.querySelector(".kopf .stepper");
-      s.setProperty("--fensterbreite", document.documentElement.clientWidth + "px");
-      if (!titel || !nav) return;
-      var tr = titel.getBoundingClientRect(), nr = nav.getBoundingClientRect(), kr = kopf.getBoundingClientRect();
-      var logo = Math.round(nr.bottom - tr.top), alt = parseFloat(s.getPropertyValue("--logo")) || 0;
-      if (window.matchMedia("(min-width: 900px)").matches && Math.abs(logo - alt) > 1) s.setProperty("--logo", logo + "px");
+      var s = document.documentElement.style, nav = document.querySelector(".kopf .stepper"), breite = document.documentElement.clientWidth;
+      s.setProperty("--fensterbreite", breite + "px");
+      if (breite !== letzteBreite) { letzteBreite = breite; planBreite(); }
+      if (!nav) return;
       var abstand = parseFloat(getComputedStyle(document.querySelector(".kopf-innen")).rowGap) || 16;
-      kopfVersatz = Math.max(0, Math.round(nr.top - kr.top - abstand));
-      s.setProperty("--kopf-innen-hoehe", kopfVersatz + "px");
-      kopfKlebt();
+      s.setProperty("--kopf-innen-hoehe", Math.max(0, Math.round(nav.getBoundingClientRect().top - kopf.getBoundingClientRect().top - abstand)) + "px");
     }
-    // Klebt der Kopf oben, ist das Logo angeschnitten: Klasse zum Ausblenden
-    function kopfKlebt() { document.body.classList.toggle("kopf-klebt", kopfVersatz > 0 && kopf.getBoundingClientRect().top <= -kopfVersatz + 1); }
-    window.addEventListener("scroll", kopfKlebt, { passive: true });
     kopfHoehe(); window.addEventListener("resize", kopfHoehe);
     // z. B. wenn «Neue Planung» erscheint oder der Scrollbalken kommt und geht
     if (window.ResizeObserver) { var ro = new ResizeObserver(kopfHoehe); ro.observe(document.querySelector(".kopf-titel")); ro.observe(document.querySelector(".kopf .stepper")); ro.observe(document.documentElement); }
