@@ -61,18 +61,29 @@ body {
 /* Gemeinsamer Container: Kopf-Inhalt, Inhalt und Fussleisten-Inhalt max. 840px, zentriert.
    Die Farbflächen von Kopf und Fussleiste gehen über die ganze Fensterbreite. */
 :root { --container: 840px; --seiten-pad: 1.5rem; }
-.kopf-innen, .stepper, main, .fuss { max-width: calc(var(--container) + 2 * var(--seiten-pad)); margin-left: auto; margin-right: auto; padding-left: var(--seiten-pad); padding-right: var(--seiten-pad); }
+.kopf-innen, main, .fuss { max-width: calc(var(--container) + 2 * var(--seiten-pad)); margin-left: auto; margin-right: auto; padding-left: var(--seiten-pad); padding-right: var(--seiten-pad); }
 .kopf { background: var(--akzent); color: #fff; }
-.kopf-innen { padding-top: 1.1rem; display: flex; align-items: flex-start; gap: .9rem; }
-/* Logo: weisse Kachel auf Aubergine, so hoch wie Titel und Datenschutzzeile zusammen */
-.logo { flex: none; width: 3.75rem; height: 3.75rem; display: block; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .25)); }
-/* Titelzeile: Titel links, Speicherhinweis rechts am Container; passt es nicht, bricht der Hinweis linksbündig unter den Titel */
-.kopf-titel { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .25rem 1rem; }
-.kopf h1 { margin: 0; font-size: 1.45rem; font-weight: 650; letter-spacing: -.01em; color: #fff; }
-.untertitel { font-weight: 400; font-size: 1rem; color: #ddd7ec; }
+/* Kopf: Logo links über zwei Zeilen (Titel, Pills); Titel und Pills an derselben linken Kante.
+   Logogrösse = Höhe Titelzeile + Abstand + Pill-Zeile (--logo, gemessen in app.js). */
+.kopf-innen { padding-top: 1.1rem; padding-bottom: 1rem; display: grid; grid-template-columns: var(--logo, 3.75rem) minmax(0, 1fr);
+  grid-template-areas: "logo titel" "logo nav"; column-gap: .9rem; row-gap: 1rem; align-items: start; }
+/* Logo: weisse Kachel auf Aubergine */
+.logo { grid-area: logo; width: var(--logo, 3.75rem); height: var(--logo, 3.75rem); display: block; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .25)); transition: opacity .15s ease; }
+/* Klebt der Kopf oben (nur noch die Pills sichtbar), wäre das Logo angeschnitten: dann ausblenden */
+.kopf-klebt .logo { opacity: 0; }
+/* Titelzeile: Titel links, «Neue Planung» rechts am Container, vertikal zur Titelzeile zentriert */
+.kopf-titel { grid-area: titel; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.kopf h1 { margin: 0; min-width: 0; font-size: 1.45rem; font-weight: 650; letter-spacing: -.01em; color: #fff; }
+.untertitel { font-weight: 400; font-size: 1rem; color: #ddd7ec; white-space: nowrap; }
+.kopf-titel .kopf-knopf { flex: none; }
 .datenschutz-kurz { margin: 0 0 .4rem; font-weight: 600; color: var(--text); }   /* im Fuss */
-/* Gleicher Abstand über und unter den Schritten, auch wenn der Kopf beim Scrollen oben klebt */
-.stepper { padding-top: 1rem; padding-bottom: 1rem; }
+.stepper { grid-area: nav; min-width: 0; }
+/* Mobile: Logo klein neben der Titelzeile, Pills darunter über die volle Breite */
+@media (max-width: 599px) {
+  .kopf-innen { grid-template-columns: 3rem minmax(0, 1fr); grid-template-areas: "logo titel" "nav nav"; align-items: center; }
+  .logo { width: 3rem; height: 3rem; }
+  .kopf-klebt .logo { opacity: 1; }
+}
 .stepper ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .stepper button {
   display: inline-flex; align-items: center; gap: .45rem;
@@ -274,6 +285,10 @@ details.rahmen > summary { font-weight: 600; color: var(--akzent); margin-bottom
 .zeile > .breit { flex: 1 1 24rem; }
 .zeile > .breit input { max-width: none; }
 
+/* Schritt 3: Die Karte mit dem Verlaufsplan bricht aus der 840px-Spalte aus (max. 1200px, zentriert);
+   nie breiter als das Fenster minus Seitenabstand. Reicht es nicht, scrollt die Tabelle in der Karte. */
+.plan-karte { --plan-breite: min(1200px, calc(var(--fensterbreite, 100%) - 2 * var(--seiten-pad))); width: var(--plan-breite); max-width: none; margin-left: calc((100% - var(--plan-breite)) / 2); }
+
 /* Schritt 3: Tabelle */
 .methode-zelle .knopfleiste { margin: .4rem 0 0; }
 .begruendung-zeile { font-size: .85rem; font-style: italic; margin-top: .2rem; color: var(--text-leise); }
@@ -381,22 +396,12 @@ button.link-knopf:hover { background: none; color: var(--akzent-dunkel); }
 .kontextzeile { margin: -.5rem 0 1.25rem; padding: .35rem .75rem; font-size: .88rem; color: var(--text-leise); background: var(--flaeche-zart); border: 1px solid var(--rand); border-radius: 8px; overflow-wrap: anywhere; }
 .kontextzeile:empty { display: none; }
 
-/* Titelzeile rechts: Speicherhinweis auf Höhe des Titels, darunter «Neue Planung» */
-/* Titel so breit wie sein Text: passt der Hinweis nicht daneben, bricht er unter den Titel um */
-.kopf h1 { flex: 0 1 auto; }
-.untertitel { white-space: nowrap; }
-.speicherstatus { display: inline-flex; align-items: center; gap: .3rem; font-size: .82rem; color: #ddd7ec; white-space: nowrap; }
-.speicherstatus .icon { flex: none; width: 1.1em; height: 1.1em; }
-.speicherstatus .kurz { display: none; }
-.kopf-aktionen { display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; padding-top: .45rem; }
-/* Schmaler: Hinweis gekürzt; noch schmaler steht er mit «Neue Planung» linksbündig unter dem Titel */
-@media (max-width: 959px) {
-  .speicherstatus .lang { display: none; }
-  .speicherstatus .kurz { display: inline; }
-}
-@media (max-width: 880px) {
-  .kopf-aktionen { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .35rem .75rem; padding-top: .2rem; }
-}
+/* Titelzeile jedes Schritts: Titel links, Speicherhinweis rechts auf der Grundlinie des Titels;
+   passt der Hinweis nicht daneben, steht er linksbündig darunter */
+.titelzeile { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; margin: .25rem 0 1.25rem; }
+.titelzeile h2 { margin: 0; }
+.speicherstatus { display: inline-block; font-size: .82rem; color: var(--text-leise); white-space: nowrap; }
+.speicherstatus .icon { width: 1.1em; height: 1.1em; vertical-align: -.2em; margin-right: .1rem; }
 button.kopf-knopf { min-height: 0; gap: .375rem; background: transparent; color: #fff; border: 1.5px solid rgba(255, 255, 255, .6); border-radius: 999px; padding: .2rem .8rem; font-size: .85rem; }
 .kopf-knopf .icon { flex: none; width: 1em; height: 1em; }
 button.kopf-knopf:hover { background: rgba(255, 255, 255, .15); border-color: #fff; }
@@ -479,9 +484,12 @@ button.menue-knopf:hover, button.menue-knopf[aria-expanded="true"] { background:
 .ph-informieren { --ph: var(--ph-informieren); --ph-hell: var(--ph-hell-informieren); }
 .ph-verarbeiten { --ph: var(--ph-verarbeiten); --ph-hell: var(--ph-hell-verarbeiten); }
 .ph-auswerten { --ph: var(--ph-auswerten); --ph-hell: var(--ph-hell-auswerten); }
-.plan td.phase-zelle { border-left: 5px solid var(--ph, var(--rand)); }
-/* Methode über mehrere Phasen: Rand in allen Phasenfarben (Verlauf in --mp-senkrecht, aus app.js) */
-.plan td.phase-zelle.mehrere { border-left-color: transparent; background: var(--mp-senkrecht) 0 0 / 5px 100% no-repeat border-box; }
+/* Farbige Linie links in der Phasen-Spalte: ein- und mehrfarbig gleich umgesetzt (5px-Hintergrund an der Zellkante).
+   Früher: einfarbig als 5px-Rahmen, mehrfarbig als Hintergrund. Bei border-collapse liegt ein Rahmen zur Hälfte
+   links der Zellkante, der Hintergrund beginnt an der Kante – daher war die mehrfarbige Linie 2,5px nach rechts versetzt. */
+.plan td.phase-zelle { background-image: linear-gradient(var(--ph, var(--rand)), var(--ph, var(--rand))); background-position: 0 0; background-size: 5px 100%; background-repeat: no-repeat; padding-left: calc(.7rem + 4px); }
+/* Methode über mehrere Phasen: Linie in allen Phasenfarben (Verlauf in --mp-senkrecht, aus app.js) */
+.plan td.phase-zelle.mehrere { background-image: var(--mp-senkrecht); }
 
 /* Zeitstrahl über dem Verlaufsplan */
 .zeitstrahl { margin: .75rem 0 1rem; }
@@ -504,8 +512,7 @@ button.zeitstrahl-teil.mehrere:hover { background: var(--mp-kraeftig); }
 @media (max-width: 640px) {
   :root { --seiten-pad: 1rem; }
   .kopf h1 { font-size: 1.2rem; }
-  .logo { width: 3rem; height: 3rem; }
-  .kopf-innen { gap: .7rem; }
+  .kopf-innen { column-gap: .7rem; }
   .stepper button { padding: .3rem .7rem .3rem .35rem; font-size: .88rem; }
   :root { --karte-pad-x: 1rem; }
   .karte { padding: 1rem var(--karte-pad-x); }
@@ -522,6 +529,8 @@ button.zeitstrahl-teil.mehrere:hover { background: var(--mp-kraeftig); }
   .schritt { display: none !important; }
   #schritt-3 { display: block !important; }
   .karte { border: none; padding: 0; box-shadow: none; }
+  .plan-karte { width: auto; margin-left: 0; }
+  .plan td.phase-zelle { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   table { font-size: 10pt; }
   th, td { border-color: #555; }
   .plan textarea, .plan input, .plan select { border: none; padding: 0; resize: none; overflow: visible; background: transparent; }

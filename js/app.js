@@ -440,6 +440,9 @@
       var b = document.querySelector('.stepper button[data-schritt="' + i + '"]');
       if (i === n) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
     });
+    // Speicherhinweis in die Titelzeile des aktuellen Schritts (ein Element, wird nur umgehängt)
+    var st = document.getElementById("speicherstatus"), tz = document.querySelector("#schritt-" + n + " .titelzeile");
+    if (st && tz && st.parentNode !== tz) tz.appendChild(st);
     document.getElementById("btn-zurueck").disabled = n === 1;
     document.getElementById("btn-weiter").hidden = n === 4;
     ({ 1: renderSchritt1, 2: renderSchritt2, 3: renderSchritt3, 4: renderSchritt4 })[n]();
@@ -1047,7 +1050,7 @@
       return;
     }
     var k = kontext(), p = k.profil;
-    var karte = el("div", { class: "karte" });
+    var karte = el("div", { class: "karte plan-karte" });   // darf breiter sein als die Spalte (bis 1200px)
     var themen = k.modus === "eigen" ? (Z.eigenTitel || "Eigenes Thema") : (k.bezug.map(function (x) { return x.themaId + " " + x.themaTitel + " – " + x.unterthemaTitel; }).join("; ") || "(kein Thema gewählt)");
     function angabe(name, wert) { return el("p", { class: "angabe" }, [el("strong", { text: name + ": " }), wert]); }
     karte.appendChild(el("details", { class: "rahmen" }, [el("summary", { text: "Rahmen der Planung: " + (p ? p.name : "kein Profil") + " · " + themen + " · " + k.lernziele.length + " Lernziel(e)" }),
@@ -1456,16 +1459,27 @@
     document.getElementById("btn-zurueck").addEventListener("click", function () { zeigeSchritt(Math.max(1, Z.schritt - 1), true); });
     document.getElementById("btn-neue-planung").addEventListener("click", neuePlanung);    neuKnopfZeigen();
     window.addEventListener("beforeprint", function () { document.querySelectorAll("details.rahmen").forEach(function (d) { d.open = true; }); });
-    // Kopf: nur die Schritt-Pills bleiben beim Scrollen sichtbar (Höhe der Titelzeile als CSS-Variable)
-    // Dazu die Fensterbreite ohne Scrollbalken für die Fläche der Fussleiste
+    // Kopf: nur die Schritt-Pills bleiben beim Scrollen sichtbar (Versatz bis knapp über die Pills als CSS-Variable).
+    // Logo so gross wie Titelzeile + Abstand + Pill-Zeile (ab 600px). Dazu die Fensterbreite ohne Scrollbalken für die Fussleiste.
+    var kopf = document.querySelector(".kopf"), kopfVersatz = 0;
     function kopfHoehe() {
-      var k = document.querySelector(".kopf-innen"), s = document.documentElement.style;
-      if (k) s.setProperty("--kopf-innen-hoehe", k.offsetHeight + "px");
+      var s = document.documentElement.style, titel = document.querySelector(".kopf-titel"), nav = document.querySelector(".kopf .stepper");
       s.setProperty("--fensterbreite", document.documentElement.clientWidth + "px");
+      if (!titel || !nav) return;
+      var tr = titel.getBoundingClientRect(), nr = nav.getBoundingClientRect(), kr = kopf.getBoundingClientRect();
+      var logo = Math.round(nr.bottom - tr.top), alt = parseFloat(s.getPropertyValue("--logo")) || 0;
+      if (window.innerWidth >= 600 && Math.abs(logo - alt) > 1) s.setProperty("--logo", logo + "px");
+      var abstand = parseFloat(getComputedStyle(document.querySelector(".kopf-innen")).rowGap) || 16;
+      kopfVersatz = Math.max(0, Math.round(nr.top - kr.top - abstand));
+      s.setProperty("--kopf-innen-hoehe", kopfVersatz + "px");
+      kopfKlebt();
     }
+    // Klebt der Kopf oben, ist das Logo angeschnitten: Klasse zum Ausblenden
+    function kopfKlebt() { document.body.classList.toggle("kopf-klebt", kopfVersatz > 0 && kopf.getBoundingClientRect().top <= -kopfVersatz + 1); }
+    window.addEventListener("scroll", kopfKlebt, { passive: true });
     kopfHoehe(); window.addEventListener("resize", kopfHoehe);
     // z. B. wenn «Neue Planung» erscheint oder der Scrollbalken kommt und geht
-    if (window.ResizeObserver) { var ro = new ResizeObserver(kopfHoehe); ro.observe(document.querySelector(".kopf-innen")); ro.observe(document.documentElement); }
+    if (window.ResizeObserver) { var ro = new ResizeObserver(kopfHoehe); ro.observe(document.querySelector(".kopf-titel")); ro.observe(document.querySelector(".kopf .stepper")); ro.observe(document.documentElement); }
     var n = Z.schritt || 1;
     while (n > 1 && !bereit(n)) n--;
     zeigeSchritt(n, false);
