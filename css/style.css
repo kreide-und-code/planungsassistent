@@ -78,11 +78,15 @@ body {
 .kopf-titel .kopf-knopf { flex: none; }
 .datenschutz-kurz { margin: 0 0 .4rem; font-weight: 600; color: var(--text); }   /* im Fuss */
 .stepper { grid-area: nav; min-width: 0; }
-/* Mobile: Logo klein neben der Titelzeile, Pills darunter über die volle Breite */
-@media (max-width: 599px) {
-  .kopf-innen { grid-template-columns: 3rem minmax(0, 1fr); grid-template-areas: "logo titel" "nav nav"; align-items: center; }
-  .logo { width: 3rem; height: 3rem; }
+/* Unter 900px (Mobile und Tablet): Logo in normaler Grösse neben der Titelzeile, Pills darunter über die volle Breite */
+@media (max-width: 899.98px) {   /* .98: auch bei Bruchteil-Breiten lückenlos zu «ab 900px» in app.js */
+  .kopf-innen { grid-template-columns: 3.75rem minmax(0, 1fr); grid-template-areas: "logo titel" "nav nav"; align-items: center; }
+  .logo { width: 3.75rem; height: 3.75rem; }
   .kopf-klebt .logo { opacity: 1; }
+}
+@media (max-width: 640px) {
+  .kopf-innen { grid-template-columns: 3rem minmax(0, 1fr); }
+  .logo { width: 3rem; height: 3rem; }
 }
 .stepper ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .stepper button {

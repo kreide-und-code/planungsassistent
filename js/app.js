@@ -1460,7 +1460,7 @@
     document.getElementById("btn-neue-planung").addEventListener("click", neuePlanung);    neuKnopfZeigen();
     window.addEventListener("beforeprint", function () { document.querySelectorAll("details.rahmen").forEach(function (d) { d.open = true; }); });
     // Kopf: nur die Schritt-Pills bleiben beim Scrollen sichtbar (Versatz bis knapp über die Pills als CSS-Variable).
-    // Logo so gross wie Titelzeile + Abstand + Pill-Zeile (ab 600px). Dazu die Fensterbreite ohne Scrollbalken für die Fussleiste.
+    // Logo so gross wie Titelzeile + Abstand + Pill-Zeile (ab 900px). Dazu die Fensterbreite ohne Scrollbalken für die Fussleiste.
     var kopf = document.querySelector(".kopf"), kopfVersatz = 0;
     function kopfHoehe() {
       var s = document.documentElement.style, titel = document.querySelector(".kopf-titel"), nav = document.querySelector(".kopf .stepper");
@@ -1468,7 +1468,7 @@
       if (!titel || !nav) return;
       var tr = titel.getBoundingClientRect(), nr = nav.getBoundingClientRect(), kr = kopf.getBoundingClientRect();
       var logo = Math.round(nr.bottom - tr.top), alt = parseFloat(s.getPropertyValue("--logo")) || 0;
-      if (window.innerWidth >= 600 && Math.abs(logo - alt) > 1) s.setProperty("--logo", logo + "px");
+      if (window.matchMedia("(min-width: 900px)").matches && Math.abs(logo - alt) > 1) s.setProperty("--logo", logo + "px");
       var abstand = parseFloat(getComputedStyle(document.querySelector(".kopf-innen")).rowGap) || 16;
       kopfVersatz = Math.max(0, Math.round(nr.top - kr.top - abstand));
       s.setProperty("--kopf-innen-hoehe", kopfVersatz + "px");
