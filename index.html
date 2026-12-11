@@ -13,20 +13,21 @@
   <header class="kopf">
     <div class="kopf-innen">
       <img class="logo" src="bilder/logo.svg" alt="" width="60" height="60">
-      <!-- Titelzeile: Titel links, «Neue Planung» rechts -->
+      <!-- Titelblock: Titel und Untertitel (Untertitel auf Mobile ausgeblendet) -->
       <div class="kopf-titel">
         <h1>AVIVA-Planungs&shy;assistent <span class="untertitel">Allgemeinbildender Unterricht</span></h1>
-        <button type="button" id="btn-neue-planung" class="kopf-knopf" hidden><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="16" height="16"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>Neue Planung</button>
       </div>
-      <!-- Pill-Zeile unter dem Titel, an derselben linken Kante; bleibt beim Scrollen oben -->
+      <!-- Pill-Zeile ab der linken Logo-Kante; bleibt beim Scrollen oben. Auf Mobile nur der aktive Schritt mit Text. -->
       <nav class="stepper" aria-label="Schritte">
         <ol>
-          <li><button type="button" data-schritt="1"><span class="nr">1</span> Klasse und Lernziele</button></li>
-          <li><button type="button" data-schritt="2"><span class="nr">2</span> Vorschlag</button></li>
-          <li><button type="button" data-schritt="3"><span class="nr">3</span> Verlaufsplan anpassen</button></li>
-          <li><button type="button" data-schritt="4"><span class="nr">4</span> Prompts</button></li>
+          <li><button type="button" data-schritt="1"><span class="nr">1</span> <span class="pill-text">Klasse und Lernziele</span></button></li>
+          <li><button type="button" data-schritt="2"><span class="nr">2</span> <span class="pill-text">Vorschlag</span></button></li>
+          <li><button type="button" data-schritt="3"><span class="nr">3</span> <span class="pill-text">Verlaufsplan anpassen</span></button></li>
+          <li><button type="button" data-schritt="4"><span class="nr">4</span> <span class="pill-text">Prompts</span></button></li>
         </ol>
       </nav>
+      <!-- «Neue Planung»: ab 600px rechts in der Pill-Zeile, auf Mobile als Plus rechts in der Titelzeile -->
+      <button type="button" id="btn-neue-planung" class="kopf-knopf" aria-label="Neue Planung" hidden><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="16" height="16"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg><span class="knopf-text">Neue Planung</span></button>
     </div>
   </header>
   <!-- Speicherhinweis: wird von app.js in die Titelzeile des aktuellen Schritts gesetzt -->
