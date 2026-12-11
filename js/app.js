@@ -46,8 +46,8 @@
   function sichern() {
     var ok = PA.speicher.schreiben("aktuell", Z);
     aktualisiereStepper();
-    var s = document.getElementById("speicherstatus"), d = new Date();
-    if (s && ok !== false) s.textContent = "Automatisch gespeichert · " + d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0");
+    var s = document.getElementById("speicherstatus"), zeit = document.getElementById("speicherzeit"), d = new Date();
+    if (s && zeit && ok !== false) { zeit.textContent = d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); s.hidden = false; }
     neuKnopfZeigen();
   }
   // «Neue Planung» im Kopf nur zeigen, wenn schon etwas geplant ist
@@ -92,23 +92,15 @@
     block.classList.add("feld-ziel");
     setTimeout(function () { block.classList.remove("feld-ziel"); }, 1600);
   }
-  // Eckdaten je Schritt (für die Sidebar ab 1200px und die Kontextzeile darunter); nur vorhandene Angaben
-  function eckdaten(n) {
-    var teile = [];
-    if (n === 1) {
-      var p = profil();
-      if (p && p.name) teile.push(p.name);
-      teile.push(Z.dauerEinheit === "lektionen" ? Z.dauerWert + (Number(Z.dauerWert) === 1 ? " Lektion" : " Lektionen") : Z.dauerWert + " Minuten");
-      if (Z.modus === "lehrplan" && Z.themaId) teile.push(Z.themaId);
-      else if (Z.modus === "eigen" && Z.eigenTitel.trim()) teile.push(Z.eigenTitel.trim());
-      var n1 = Z.lernziele.filter(function (z) { return z.text.trim(); }).length;
-      teile.push(n1 + (n1 === 1 ? " Lernziel" : " Lernziele"));
-    } else if (n === 2) {
-      var weg = { katalog: "Weg A · Methodenkatalog", literatur: "Weg B · " + (Z.herkunftKi === "chat" ? "KI-Chat" : "Claude Code"), leer: "Weg C · ohne Vorschlag" }[Z.herkunft];
-      if (weg) teile.push(weg);
-    } else if (n === 3) {
-      if (Z.ablauf.length) teile.push(Z.ablauf.length + (Z.ablauf.length === 1 ? " Zeile" : " Zeilen"), ablaufSumme() + " Min.");
-    }
+  // Eckdaten aus Schritt 1 für die Kontextzeile; nur vorhandene Angaben
+  function eckdatenSchritt1() {
+    var teile = [], p = profil();
+    if (p && p.name) teile.push(p.name);
+    teile.push(Z.dauerEinheit === "lektionen" ? Z.dauerWert + (Number(Z.dauerWert) === 1 ? " Lektion" : " Lektionen") : Z.dauerWert + " Minuten");
+    if (Z.modus === "lehrplan" && Z.themaId) teile.push(Z.themaId);
+    else if (Z.modus === "eigen" && Z.eigenTitel.trim()) teile.push(Z.eigenTitel.trim());
+    var n = Z.lernziele.filter(function (z) { return z.text.trim(); }).length;
+    teile.push(n + (n === 1 ? " Lernziel" : " Lernziele"));
     return teile;
   }
   function anpassenLink() {
@@ -133,20 +125,12 @@
       var sr = b.querySelector(".sr-only");
       if (!sr) { sr = document.createElement("span"); sr.className = "sr-only"; b.appendChild(sr); }
       sr.textContent = f.length ? " (noch gesperrt)" : erledigt(n) ? " (abgeschlossen)" : " (offen)";
-      // Eckdaten unter abgeschlossenen Schritten (sichtbar nur in der Sidebar ab 1200px), nicht beim aktuellen Schritt
-      var info = document.getElementById("schritt-info-" + n);
-      if (info) {
-        var d = erledigt(n) && n !== Z.schritt ? eckdaten(n) : [];
-        PA.leeren(info);
-        info.hidden = !d.length;
-        if (d.length) { info.appendChild(document.createTextNode(d.join(" · "))); if (n === 1) { info.appendChild(document.createTextNode(" · ")); info.appendChild(anpassenLink()); } }
-      }
     });
-    // Kontextzeile in den Schritten 2–4: Angaben aus Schritt 1 (unter 1200px sichtbar)
+    // Kontextzeile in den Schritten 2–4: Angaben aus Schritt 1
     document.querySelectorAll(".kontextzeile").forEach(function (k) {
       PA.leeren(k);
       if (!bereit(2)) return;
-      k.appendChild(document.createTextNode(eckdaten(1).join(" · ") + " · "));
+      k.appendChild(document.createTextNode(eckdatenSchritt1().join(" · ") + " · "));
       k.appendChild(anpassenLink());
     });
     var weiter = document.getElementById("btn-weiter"), hinweis = document.getElementById("weiter-hinweis");
@@ -1472,6 +1456,16 @@
     document.getElementById("btn-zurueck").addEventListener("click", function () { zeigeSchritt(Math.max(1, Z.schritt - 1), true); });
     document.getElementById("btn-neue-planung").addEventListener("click", neuePlanung);    neuKnopfZeigen();
     window.addEventListener("beforeprint", function () { document.querySelectorAll("details.rahmen").forEach(function (d) { d.open = true; }); });
+    // Kopf: nur die Schritt-Pills bleiben beim Scrollen sichtbar (Höhe der Titelzeile als CSS-Variable)
+    // Dazu die Fensterbreite ohne Scrollbalken für die Fläche der Fussleiste
+    function kopfHoehe() {
+      var k = document.querySelector(".kopf-innen"), s = document.documentElement.style;
+      if (k) s.setProperty("--kopf-innen-hoehe", k.offsetHeight + "px");
+      s.setProperty("--fensterbreite", document.documentElement.clientWidth + "px");
+    }
+    kopfHoehe(); window.addEventListener("resize", kopfHoehe);
+    // z. B. wenn «Neue Planung» erscheint oder der Scrollbalken kommt und geht
+    if (window.ResizeObserver) { var ro = new ResizeObserver(kopfHoehe); ro.observe(document.querySelector(".kopf-innen")); ro.observe(document.documentElement); }
     var n = Z.schritt || 1;
     while (n > 1 && !bereit(n)) n--;
     zeigeSchritt(n, false);
