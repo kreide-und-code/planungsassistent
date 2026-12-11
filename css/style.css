@@ -405,10 +405,11 @@ button.link-knopf:hover { background: none; color: var(--akzent-dunkel); }
 .titelzeile h2 { margin: 0; }
 .speicherstatus { display: inline-block; font-size: .82rem; color: var(--text-leise); white-space: nowrap; }
 .speicherstatus .icon { width: 1.1em; height: 1.1em; vertical-align: -.2em; margin-right: .1rem; }
-/* «Neue Planung» als Ghost-Knopf: im Ruhezustand ohne Rahmen (transparent, damit nichts springt); Hover wie bisher; Fokusring weiss */
+/* «Neue Planung» als Ghost-Knopf: ohne sichtbaren Rahmen, auch beim Hover (nur Hintergrund); der Rahmen bleibt transparent,
+   damit sich die Grösse nie ändert. Fokusring weiss. */
 button.kopf-knopf { min-height: 0; gap: .375rem; background: transparent; color: #fff; border: 1.5px solid transparent; border-radius: 999px; padding: .2rem .8rem; font-size: .85rem; }
 .kopf-knopf .icon { flex: none; width: 1em; height: 1em; }
-button.kopf-knopf:hover { background: rgba(255, 255, 255, .15); border-color: #fff; }
+button.kopf-knopf:hover { background: rgba(255, 255, 255, .15); border-color: transparent; }
 button.kopf-knopf:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 button.kopf-knopf[hidden] { display: none; }
 /* Einleitung pro Schritt und Lesbarkeit langer Texte */
