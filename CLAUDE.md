@@ -34,6 +34,7 @@ Auftrag im Detail: `Prompt_Planungsassistent_Claude_Code.txt`. Gearbeitet wird i
 - Keine Browser-Dialoge (`window.confirm`/`alert`): `PA.frage`/`PA.bestaetigen`; Zeilenaktionen im Menü `PA.menue` («⋯»); Löschen einer Zeile mit «Rückgängig» über `PA.meldung(text, art, aktion)`.
 - Phasenfarben: Ankommen #9C8FD0, Vorwissen #6FA0D2, Informieren #E3B25A, Verarbeiten #7FAE8E, Auswerten #E39A84 (Klassen `ph-<phase>`). Zeitstrahl über dem Verlaufsplan. Auch im Word-Export (AVIVA-Zelle, Inline-Stil).
 - Stepper und Aktionsleiste fixiert; Schritt 2 mit Wegen als Kacheln; Schritt 4 mit nummerierten Prompt-Karten.
+- Layout: eine Inhaltsspalte (`--spalte` 760px, Schritt 3 breiter), links bündig mit dem Kopf (`.seite`). Navigation `nav.stepper` steht im DOM vor `main`: unter 1200px als Band oben, ab 1200px als Sidebar rechts (`--sidebar` 240px) mit Eckdaten erledigter Schritte (`eckdaten()`); in Schritt 2–4 unter 1200px stattdessen `.kontextzeile`. «Weiter» ist nie gesperrt: fehlt etwas, springt es zum ersten fehlenden Feld (`fehlendeAngaben()`, `zuFehlendem()`).
 
 ## Werkzeuge
 - Node.js (für `pruefen.js`) und Poppler (`pdftotext`, `pdftoppm`) sind per winget installiert. Bernet-PDF ist gescannt: Seiten mit `pdftoppm` als Bild lesen. SLP-Seiten: PDF-Seite = gedruckte Seite + 2.

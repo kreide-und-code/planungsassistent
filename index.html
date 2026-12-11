@@ -16,48 +16,52 @@
       <div class="kopf-titel">
         <h1>AVIVA-Planungsassistent <span class="untertitel">Allgemeinbildender Unterricht</span></h1>      </div>
     </div>
-    <nav class="stepper" aria-label="Planungsschritte">
+  </header>
+
+  <div id="meldung" class="meldung" role="status" aria-live="polite" hidden></div>
+
+  <!-- Seitenraster: Navigation steht im DOM vor dem Inhalt; unter 1200px als Band oben, ab 1200px als Sidebar rechts -->
+  <div class="seite">
+    <nav class="stepper" aria-label="Schritte">
       <ol>
-        <li><button type="button" data-schritt="1"><span class="nr">1</span> Klasse und Lernziele</button></li>
-        <li><button type="button" data-schritt="2"><span class="nr">2</span> Vorschlag</button></li>
-        <li><button type="button" data-schritt="3"><span class="nr">3</span> Verlaufsplan anpassen</button></li>
-        <li><button type="button" data-schritt="4"><span class="nr">4</span> Prompts</button></li>
+        <li><button type="button" data-schritt="1"><span class="nr">1</span> Klasse und Lernziele</button><div class="schritt-info" id="schritt-info-1" hidden></div></li>
+        <li><button type="button" data-schritt="2"><span class="nr">2</span> Vorschlag</button><div class="schritt-info" id="schritt-info-2" hidden></div></li>
+        <li><button type="button" data-schritt="3"><span class="nr">3</span> Verlaufsplan anpassen</button><div class="schritt-info" id="schritt-info-3" hidden></div></li>
+        <li><button type="button" data-schritt="4"><span class="nr">4</span> Prompts</button><div class="schritt-info" id="schritt-info-4" hidden></div></li>
       </ol>
       <div class="kopf-aktionen">
         <button type="button" id="btn-neue-planung" class="kopf-knopf" hidden><svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="16" height="16"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>Neue Planung</button>
         <span id="speicherstatus" class="speicherstatus" aria-live="off"></span>
       </div>
     </nav>
-  </header>
-
-  <div id="meldung" class="meldung" role="status" aria-live="polite" hidden></div>
 
   <main id="inhalt" tabindex="-1">
     <section id="schritt-1" class="schritt" aria-labelledby="titel-1">
       <h2 id="titel-1">Schritt 1 – Klasse und Lernziele</h2>
       <p class="einleitung">Für wen und wie lange wird geplant, und was sollen die Lernenden am Ende können?</p>
-      <div class="zwei-spalten">
-        <div id="bereich-profil"></div>
-        <div id="bereich-dauer"></div>
-      </div>
+      <div id="bereich-profil"></div>
+      <div id="bereich-dauer"></div>
       <div id="bereich-lehrplan"></div>
     </section>
 
     <section id="schritt-2" class="schritt" aria-labelledby="titel-2" hidden>
       <h2 id="titel-2">Schritt 2 – Vorschlag für die Verlaufsplanung</h2>
       <p class="einleitung">Einen Weg zum ersten Verlaufsplan wählen. Jeder Vorschlag lässt sich in Schritt 3 frei anpassen.</p>
+      <p class="kontextzeile"></p>
       <div id="bereich-vorschlag"></div>
     </section>
 
     <section id="schritt-3" class="schritt" aria-labelledby="titel-3" hidden>
       <h2 id="titel-3">Schritt 3 – Verlaufsplan anpassen</h2>
       <p class="einleitung">Phasen, Zeiten und Methoden prüfen und anpassen, bis der Plan zur Klasse passt.</p>
+      <p class="kontextzeile"></p>
       <div id="bereich-uebersicht"></div>
     </section>
 
     <section id="schritt-4" class="schritt" aria-labelledby="titel-4" hidden>
       <h2 id="titel-4">Schritt 4 – Prompts für den KI-Chat</h2>
       <p class="einleitung">Festlegen, was die KI erstellen soll, dann die zwei Prompts nacheinander kopieren und verwenden.</p>
+      <p class="kontextzeile"></p>
       <div id="bereich-prompts"></div>
     </section>
 
@@ -67,6 +71,7 @@
       <button type="button" id="btn-weiter" aria-describedby="weiter-hinweis">Weiter →</button>
     </div>
   </main>
+  </div>
 
   <dialog id="dialog-profil" aria-labelledby="dialog-profil-titel"></dialog>
   <dialog id="dialog-katalog" aria-labelledby="dialog-katalog-titel" class="breit"></dialog>

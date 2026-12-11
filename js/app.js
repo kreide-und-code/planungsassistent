@@ -60,14 +60,59 @@
   }
 
   // ---------------- Progressive Disclosure: Schritte freischalten ----------------
-  function fehltFuer(n) {
+  // Fehlende Angaben mit Ziel: fehltFuer() liefert die Texte, fehlendeAngaben() zusätzlich Schritt und Feld
+  function fehlendeAngaben(n) {
     var f = [];
     if (n >= 2) {
-      if (!PA.profile.aktuell()) f.push("ein Klassenprofil");
-      if (!Z.lernziele.some(function (z) { return z.text.trim(); })) f.push("mindestens ein Lernziel");
+      if (!PA.profile.aktuell()) f.push({ text: "ein Klassenprofil", schritt: 1, ziel: zielProfil });
+      if (!Z.lernziele.some(function (z) { return z.text.trim(); })) f.push({ text: "mindestens ein Lernziel", schritt: 1, ziel: zielLernziel });
     }
-    if (n >= 3 && !f.length && !Z.ablauf.length) f.push("einen Vorschlag für die Verlaufsplanung (Schritt 2)");
+    if (n >= 3 && !f.length && !Z.ablauf.length) f.push({ text: "einen Vorschlag für die Verlaufsplanung (Schritt 2)", schritt: 2, ziel: function () { return document.getElementById("weg-a"); } });
     return f;
+  }
+  function fehltFuer(n) { return fehlendeAngaben(n).map(function (x) { return x.text; }); }
+  function zielProfil() { return document.querySelector("#bereich-profil select, #bereich-profil button:not(.info-knopf)"); }
+  function zielLernziel() {
+    // leeres eigenes Lernziel → dessen Feld; sonst Thema/Unterthema wählen; sonst erstes Lernziel zum Ankreuzen
+    var leer = Z.lernziele.filter(function (z) { return !z.text.trim(); })[0];
+    if (leer && document.getElementById("lz-" + leer.id)) return document.getElementById("lz-" + leer.id);
+    if (Z.modus === "lehrplan" && !Z.themaId) return document.getElementById("thema-wahl");
+    if (Z.modus === "lehrplan" && !Z.unterthemaKey) return document.getElementById("unterthema-wahl");
+    return document.querySelector("#lz-bereich input, #lz-bereich textarea, #lz-bereich button");
+  }
+  // Zum fehlenden Feld springen: Schritt öffnen, scrollen, fokussieren, kurz hervorheben
+  function zuFehlendem(a) {
+    if (Z.schritt !== a.schritt) zeigeSchritt(a.schritt, false);
+    var e = a.ziel();
+    if (!e) return;
+    var block = e.closest(".feld, .lz-wahl, .knopfleiste, .profil-zeile, .karte") || e;
+    block.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (!/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.tagName)) e.setAttribute("tabindex", "-1");
+    e.focus({ preventScroll: true });
+    block.classList.add("feld-ziel");
+    setTimeout(function () { block.classList.remove("feld-ziel"); }, 1600);
+  }
+  // Eckdaten je Schritt (für die Sidebar ab 1200px und die Kontextzeile darunter); nur vorhandene Angaben
+  function eckdaten(n) {
+    var teile = [];
+    if (n === 1) {
+      var p = profil();
+      if (p && p.name) teile.push(p.name);
+      teile.push(Z.dauerEinheit === "lektionen" ? Z.dauerWert + (Number(Z.dauerWert) === 1 ? " Lektion" : " Lektionen") : Z.dauerWert + " Minuten");
+      if (Z.modus === "lehrplan" && Z.themaId) teile.push(Z.themaId);
+      else if (Z.modus === "eigen" && Z.eigenTitel.trim()) teile.push(Z.eigenTitel.trim());
+      var n1 = Z.lernziele.filter(function (z) { return z.text.trim(); }).length;
+      teile.push(n1 + (n1 === 1 ? " Lernziel" : " Lernziele"));
+    } else if (n === 2) {
+      var weg = { katalog: "Weg A · Methodenkatalog", literatur: "Weg B · " + (Z.herkunftKi === "chat" ? "KI-Chat" : "Claude Code"), leer: "Weg C · ohne Vorschlag" }[Z.herkunft];
+      if (weg) teile.push(weg);
+    } else if (n === 3) {
+      if (Z.ablauf.length) teile.push(Z.ablauf.length + (Z.ablauf.length === 1 ? " Zeile" : " Zeilen"), ablaufSumme() + " Min.");
+    }
+    return teile;
+  }
+  function anpassenLink() {
+    return el("button", { type: "button", class: "link-knopf", onclick: function () { zeigeSchritt(1, true); }, text: "Anpassen" });
   }
   function bereit(n) { return !fehltFuer(n).length; }
   function erledigt(n) {
@@ -88,12 +133,35 @@
       var sr = b.querySelector(".sr-only");
       if (!sr) { sr = document.createElement("span"); sr.className = "sr-only"; b.appendChild(sr); }
       sr.textContent = f.length ? " (noch gesperrt)" : erledigt(n) ? " (abgeschlossen)" : " (offen)";
+      // Eckdaten unter abgeschlossenen Schritten (sichtbar nur in der Sidebar ab 1200px), nicht beim aktuellen Schritt
+      var info = document.getElementById("schritt-info-" + n);
+      if (info) {
+        var d = erledigt(n) && n !== Z.schritt ? eckdaten(n) : [];
+        PA.leeren(info);
+        info.hidden = !d.length;
+        if (d.length) { info.appendChild(document.createTextNode(d.join(" · "))); if (n === 1) { info.appendChild(document.createTextNode(" · ")); info.appendChild(anpassenLink()); } }
+      }
+    });
+    // Kontextzeile in den Schritten 2–4: Angaben aus Schritt 1 (unter 1200px sichtbar)
+    document.querySelectorAll(".kontextzeile").forEach(function (k) {
+      PA.leeren(k);
+      if (!bereit(2)) return;
+      k.appendChild(document.createTextNode(eckdaten(1).join(" · ") + " · "));
+      k.appendChild(anpassenLink());
     });
     var weiter = document.getElementById("btn-weiter"), hinweis = document.getElementById("weiter-hinweis");
-    if (!weiter) return;
-    var f = fehltFuer(Math.min(4, (Z.schritt || 1) + 1));
-    if (f.length) weiter.setAttribute("aria-disabled", "true"); else weiter.removeAttribute("aria-disabled");
-    if (hinweis) hinweis.textContent = f.length ? "Für den nächsten Schritt fehlt noch " + f.join(" und ") + "." : "";
+    if (!weiter || !hinweis) return;
+    // Fehlende Angaben als Links, die zum Feld springen
+    var fa = fehlendeAngaben(Math.min(4, (Z.schritt || 1) + 1));
+    PA.leeren(hinweis);
+    if (fa.length) {
+      hinweis.appendChild(document.createTextNode("Für den nächsten Schritt fehlt noch "));
+      fa.forEach(function (a, i) {
+        if (i) hinweis.appendChild(document.createTextNode(" und "));
+        hinweis.appendChild(el("button", { type: "button", class: "link-knopf", onclick: function () { zuFehlendem(a); }, text: a.text }));
+      });
+      hinweis.appendChild(document.createTextNode("."));
+    }
   }
 
   // ---------------- Abgeleitete Werte ----------------
@@ -503,8 +571,11 @@
 
     if (Z.schluessel === undefined) { Z.schluessel = ""; Z.schluesselManuell = false; schluesselAktualisieren(); }
     var k2 = el("div", { class: "karte formular-raster" }, [el("h3", { text: "Thema" })]);
-    k2.appendChild(el("p", { class: "lehrplan-zeile" }, ["Lehrplan: ", el("strong", { text: lp ? lp.titel : "kein Lehrplan vorhanden" }), " ",
-      PA.infoTipp(p ? "Kommt aus dem Klassenprofil «" + p.name + "». Ändern: im Profil auf «Bearbeiten»." : "Standard, solange kein Klassenprofil angelegt ist. Der Lehrplan wird im Klassenprofil festgelegt.", "Herkunft des Lehrplans")]));
+    // Info-Symbol inline: nur zusammen mit dem letzten Wort des Titels umbrechen
+    var lpTitel = lp ? lp.titel : "kein Lehrplan vorhanden", lpTrenn = lpTitel.lastIndexOf(" ");
+    k2.appendChild(el("p", { class: "lehrplan-zeile" }, ["Lehrplan: ", el("strong", { text: lpTitel.slice(0, lpTrenn + 1) }),
+      el("span", { class: "nowrap" }, [el("strong", { text: lpTitel.slice(lpTrenn + 1) }), " ",
+        PA.infoTipp(p ? "Kommt aus dem Klassenprofil «" + p.name + "». Ändern: im Profil auf «Bearbeiten»." : "Standard, solange kein Klassenprofil angelegt ist. Der Lehrplan wird im Klassenprofil festgelegt.", "Herkunft des Lehrplans")])]));
     var importierte = PA.lehrplaene.alle().filter(function (x) { return PA.lehrplaene.istImportiert(x.id); });
     k2.appendChild(el("details", { open: lehrplanImport.offen, ontoggle: function () { lehrplanImport.offen = this.open; } }, [
       el("summary", { text: "Weitere Lehrpläne importieren oder entfernen" }),
@@ -1386,13 +1457,14 @@
     document.querySelectorAll(".stepper button[data-schritt]").forEach(function (b) {
       b.addEventListener("click", function () { zeigeSchritt(Number(b.getAttribute("data-schritt")), true); });
     });
-    document.getElementById("btn-weiter").addEventListener("click", function () { zeigeSchritt(Math.min(4, Z.schritt + 1), true); });
+    // Weiter ist nie gesperrt: fehlt noch etwas, springt der Klick zum ersten fehlenden Feld
+    document.getElementById("btn-weiter").addEventListener("click", function () {
+      var n = Math.min(4, Z.schritt + 1), fa = fehlendeAngaben(n);
+      if (fa.length) zuFehlendem(fa[0]); else zeigeSchritt(n, true);
+    });
     document.getElementById("btn-zurueck").addEventListener("click", function () { zeigeSchritt(Math.max(1, Z.schritt - 1), true); });
     document.getElementById("btn-neue-planung").addEventListener("click", neuePlanung);    neuKnopfZeigen();
     window.addEventListener("beforeprint", function () { document.querySelectorAll("details.rahmen").forEach(function (d) { d.open = true; }); });
-    // Kopf: nur der Stepper bleibt beim Scrollen sichtbar (Höhe des Titelbereichs als CSS-Variable)
-    function kopfHoehe() { var k = document.querySelector(".kopf-innen"); if (k) document.documentElement.style.setProperty("--kopf-innen-hoehe", k.offsetHeight + "px"); }
-    kopfHoehe(); window.addEventListener("resize", kopfHoehe);
     var n = Z.schritt || 1;
     while (n > 1 && !bereit(n)) n--;
     zeigeSchritt(n, false);
