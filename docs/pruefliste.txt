@@ -127,6 +127,17 @@ B4) Einordnungen, die ihr entscheiden müsst
     betroffenen Phasen zusammen (Vorschlag aus Etappe 2, Frage C1).
 [ ] KI wie ChatGPT: «geraete: notwendig» -> wird bei Profil
     «Geräte: keine» ausgeschlossen.
+[ ] Zielebenen = Taxonomiestufen nach Bloom K1–K6 (Kursunterlagen «Taxonomiestufen nach
+    BLOOM», BG1 2.9). Bisherige Zuordnung der Methoden 1:1 übernommen: Verstehen -> Verständnis
+    (K2), Anwenden -> Anwendung (K3), Beurteilen -> Beurteilung (K6). Neu nur: Fallstudie +
+    Analyse (K4, Unterlagen nennen «Fallstudien» bei K4), Projektmethode + Synthese (K5,
+    «Projektaufgaben»). Alle übrigen Methoden haben noch keine Zuordnung zu Analyse oder
+    Synthese -> beim Prüfen mit den Büchern ergänzen.
+[ ] Verbliste (daten/verben.js) nach den Unterlagen; Verben, die dort bei mehreren Stufen
+    stehen, nur bei der niedrigsten. Dadurch verschoben: «vergleichen», «begründen» (vorher
+    Beurteilen, jetzt K2), «abschätzen» (K3), «analysieren», «zuordnen» (K4), «definieren»,
+    «entwerfen», «planen», «verfassen», «gestalten» (K5), «darstellen» (K1). In den
+    Unterlagen steht bei K4 «erlegen» – als «zerlegen» übernommen.
 
 C) OFFENE FRAGEN AN EUCH
 ========================

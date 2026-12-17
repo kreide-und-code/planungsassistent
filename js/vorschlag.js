@@ -79,7 +79,7 @@
     t.push("# Thema und Lernziele");
     if (k.modus === "eigen") t.push("Eigenes Thema (nicht aus dem Lehrplan): " + (k.eigenTitel || "(ohne Titel)"));
     else k.bezug.forEach(function (b) { t.push("Lehrplan-Thema: " + b.themaId + " " + b.themaTitel + " – " + b.unterthemaTitel); });
-    k.lernziele.forEach(function (z, i) { t.push((i + 1) + ". " + z.text + " (Zielebene " + PA.gross(z.ebene) + ")"); });
+    k.lernziele.forEach(function (z, i) { t.push((i + 1) + ". " + z.text + " (Zielebene " + PA.ebeneName(z.ebene) + ")"); });
     if (!k.lernziele.length) t.push("(keine Lernziele angegeben)");
     if (k.schluesselbegriffe && k.schluesselbegriffe.length) t.push("Schlüsselbegriffe: " + k.schluesselbegriffe.join("; "));
     if (k.schwerpunkt) t.push("Inhaltlicher Schwerpunkt: " + k.schwerpunkt);

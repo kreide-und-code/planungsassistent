@@ -5,7 +5,7 @@
 
   var ENUM = {
     aviva: ["ankommen", "vorwissen", "informieren", "verarbeiten", "auswerten"],
-    zielebenen: ["wissen", "verstehen", "anwenden", "beurteilen"],
+    zielebenen: ["wissen", "verstaendnis", "anwendung", "analyse", "synthese", "beurteilung"],
     sozialformen: ["einzelarbeit", "partnerarbeit", "gruppenarbeit", "plenum"],
     geraete: ["keine", "optional", "notwendig"],
     vorbereitung: ["gering", "mittel", "hoch"],

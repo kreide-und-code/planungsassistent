@@ -62,7 +62,7 @@
 
   function lernzieleBlock(k) {
     return k.lernziele.map(function (z, i) {
-      return (i + 1) + ". " + z.text.trim() + " (Zielebene " + PA.gross(z.ebene) + "; " + herkunftText(z) + ")";
+      return (i + 1) + ". " + z.text.trim() + " (Zielebene " + PA.ebeneName(z.ebene) + "; " + herkunftText(z) + ")";
     }).join("\n");
   }
 

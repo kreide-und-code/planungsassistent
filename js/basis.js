@@ -228,6 +228,13 @@
     return id;
   };
   PA.SOZIAL = { einzelarbeit: "Einzelarbeit", partnerarbeit: "Partnerarbeit", gruppenarbeit: "Gruppenarbeit", plenum: "Plenum" };
-  PA.ZIELEBENEN = ["wissen", "verstehen", "anwenden", "beurteilen"];
+  // Zielebenen = Taxonomiestufen nach Bloom (K1–K6), Namen wie in den Kursunterlagen «Taxonomiestufen nach BLOOM».
+  PA.ZIELEBENEN = ["wissen", "verstaendnis", "anwendung", "analyse", "synthese", "beurteilung"];
+  PA.ZIELEBENEN_NAME = { wissen: "Wissen (K1)", verstaendnis: "Verständnis (K2)", anwendung: "Anwendung (K3)",
+    analyse: "Analyse (K4)", synthese: "Synthese (K5)", beurteilung: "Beurteilung (K6)" };
+  // Ältere Planungen und Sequenzen (vier Ebenen) weiterhin lesbar
+  var EBENE_ALT = { verstehen: "verstaendnis", anwenden: "anwendung", beurteilen: "beurteilung" };
+  PA.ebeneNorm = function (e) { return EBENE_ALT[e] || e || ""; };
+  PA.ebeneName = function (e) { e = PA.ebeneNorm(e); return PA.ZIELEBENEN_NAME[e] || e; };
   PA.gross = function (s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
 })();

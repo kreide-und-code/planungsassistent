@@ -182,7 +182,7 @@
   function phasenIndex(id) { for (var i = 0; i < PA.PHASEN.length; i++) if (PA.PHASEN[i].id === id) return i; return -1; }
 
   // Lernziele
-  function ebeneVon(z) { return z.ebeneManuell || E.zielebene([z.text]).ebene; }
+  function ebeneVon(z) { return PA.ebeneNorm(z.ebeneManuell) || E.zielebene([z.text]).ebene; }
   function zielebenen() {
     var s = [];
     Z.lernziele.forEach(function (z) { if (!z.text.trim()) return; var e = ebeneVon(z); if (s.indexOf(e) === -1) s.push(e); });
@@ -709,7 +709,7 @@
     function angepasst() { return z.herkunft === "lehrplan" && z.text.trim() !== z.original.trim(); }
     // Beim Tippen nur die betroffenen Teile nachführen (kein Neuaufbau, damit Fokus und Tab-Reihenfolge bleiben)
     function nachfuehren() {
-      auto.textContent = "automatisch: " + PA.gross(E.zielebene([z.text]).ebene);
+      auto.textContent = "automatisch: " + PA.ebeneName(E.zielebene([z.text]).ebene);
       lab.textContent = z.herkunft === "lehrplan" ? "Formulierung für diese Sequenz" + (angepasst() ? " (angepasst)" : "") : "Formulierung";
       zurueck.hidden = !angepasst();
     }
@@ -718,7 +718,7 @@
     setTimeout(function () { hoehe(ta); }, 0);
     var auto = el("option", { value: "" });
     var zSel = el("select", { id: id + "-ebene", onchange: function () { z.ebeneManuell = zSel.value; sichern(); } },
-      [auto].concat(PA.ZIELEBENEN.map(function (e) { return el("option", { value: e, selected: z.ebeneManuell === e, text: PA.gross(e) }); })));
+      [auto].concat(PA.ZIELEBENEN.map(function (e) { return el("option", { value: e, selected: PA.ebeneNorm(z.ebeneManuell) === e, text: PA.ebeneName(e) }); })));
     var lab = el("label", { for: id });
     var zurueck = el("button", { type: "button", class: "sekundaer klein", onclick: function () { z.text = z.original; ta.value = z.text; hoehe(ta); nachfuehren(); sichern(); ta.focus(); }, text: "Original wiederherstellen" });
     nachfuehren();
@@ -830,7 +830,7 @@
       el("p", { text: "Die Regeln:" }),
       el("ul", {}, [
         el("li", { text: "Ausgeschlossen: Methode passt nicht zur Phase; Mindestdauer grösser als die verfügbare Zeit; Geräte nötig, aber Profil «keine Geräte»; Bewegung nötig, aber kein Platz; Grossform länger als die Sequenz." }),
-        el("li", { text: "+3: passt zur Zielebene eines Lernziels (aktuell: " + (zielebenen().map(PA.gross).join(", ") || "keine") + "); +1 bei Nachbarebene." }),
+        el("li", { text: "+3: passt zur Zielebene eines Lernziels (aktuell: " + (zielebenen().map(PA.ebeneName).join(", ") || "keine") + "); +1 bei Nachbarebene." }),
         el("li", { text: "+2: Sprachanforderung passt zum Sprachniveau (" + ((p && p.sprachniveau) || "B1") + "); −2 bzw. −4, wenn sie darüber liegt." }),
         el("li", { text: "+1: Höchstdauer passt in die Zeit der Zeile. +1: bringt eine Sozialform, die sonst noch fehlt. −2: schon an anderer Stelle gewählt." }),
         el("li", { text: "+0,5: Geräte optional nutzbar und vorhanden; −1: Geräte nötig, aber nur einige vorhanden. Gleichstand: alphabetisch. Kein Zufall, keine KI." }),
@@ -1058,7 +1058,7 @@
       angabe("Thema", themen),
       angabe("Lernziele", k.lernziele.length ? "" : "–"),
       k.lernziele.length ? el("ol", { class: "angabe-liste" }, k.lernziele.map(function (z) {
-        return el("li", { text: z.text + " (" + PA.gross(z.ebene) + "; " + (z.herkunft === "eigen" ? "eigenes Lernziel" : (z.wahl ? "Wahlteil" : z.nr) + (z.text.trim() !== z.original.trim() ? ", angepasst" : "")) + ")" });
+        return el("li", { text: z.text + " (" + PA.ebeneName(z.ebene) + "; " + (z.herkunft === "eigen" ? "eigenes Lernziel" : (z.wahl ? "Wahlteil" : z.nr) + (z.text.trim() !== z.original.trim() ? ", angepasst" : "")) + ")" });
       })) : null,
       angabe("Dauer", k.gesamtMin + " Minuten (" + anzahlLektionen() + " Lektion(en) à " + k.lektionsdauer + " Min.)"),
       angabe("Vorschlag", herkunftText())

@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var PA = window.PA = window.PA || {};
-  var EBENEN = ["wissen", "verstehen", "anwenden", "beurteilen"];
+  var EBENEN = ["wissen", "verstaendnis", "anwendung", "analyse", "synthese", "beurteilung"];   // Bloom K1–K6, wie PA.ZIELEBENEN
   var SPRACHE = { niedrig: 1, mittel: 2, hoch: 3 };
   var NIVEAU = { A2: 1, B1: 2, B2: 3 };
 
@@ -23,7 +23,7 @@
       });
     });
     return best < 0
-      ? { ebene: "verstehen", erkannt: false, verben: [] }
+      ? { ebene: "verstaendnis", erkannt: false, verben: [] }
       : { ebene: EBENEN[best], erkannt: true, verben: treffer };
   }
 
@@ -80,8 +80,8 @@
     if (zielRegel && m.zielebenen.length) {
       var genau = ziele.filter(function (z) { return m.zielebenen.indexOf(z) !== -1; });
       var nah = ziele.filter(function (z) { return m.zielebenen.some(function (x) { return Math.abs(EBENEN.indexOf(x) - EBENEN.indexOf(z)) === 1; }); });
-      if (genau.length) regel("passt zur Zielebene «" + PA.gross(genau[genau.length - 1]) + "»", 3);
-      else if (nah.length) regel("nahe an der Zielebene «" + PA.gross(nah[nah.length - 1]) + "»", 1);
+      if (genau.length) regel("passt zur Zielebene «" + PA.ebeneName(genau[genau.length - 1]) + "»", 3);
+      else if (nah.length) regel("nahe an der Zielebene «" + PA.ebeneName(nah[nah.length - 1]) + "»", 1);
     }
     // Sprache
     var niveau = p.sprachniveau || "B1";

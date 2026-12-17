@@ -35,7 +35,7 @@
     kopf.push(zeile("Leitfrage", "[ergänzen]"));
     if (ausLehrplan.length) kopf.push(zeile("Lernziele GES (SLP)", ausLehrplan.map(function (z) { return esc((z.wahl ? "Wahlteil: " : z.nr + " ") + z.original); }).join("<br>")));
     kopf.push(zeile("Lernziele", "Die Lernenden können:<br>" + k.lernziele.map(function (z, i) {
-      return "LZ " + (i + 1) + " " + esc(z.text) + " <i>(" + esc(PA.gross(z.ebene)) + (z.herkunft === "eigen" ? ", eigenes Lernziel" : "") + ")</i>";
+      return "LZ " + (i + 1) + " " + esc(z.text) + " <i>(" + esc(PA.ebeneName(z.ebene)) + (z.herkunft === "eigen" ? ", eigenes Lernziel" : "") + ")</i>";
     }).join("<br>")));
     var suk = [];
     k.bezug.forEach(function (b) { (b.verknuepfungSuk || []).forEach(function (s) { if (suk.indexOf(s) === -1) suk.push(s); }); });
